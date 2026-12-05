@@ -27,7 +27,9 @@ export async function middleware(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-        Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value));
+        if (headers) {
+          Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value));
+        }
       },
     },
   });
