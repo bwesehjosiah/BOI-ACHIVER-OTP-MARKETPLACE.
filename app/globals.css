@@ -88,3 +88,16 @@ footer { padding: 25px 0; border-top: 1px solid #e5eaf0; color: #667085; font-si
 .account-notice { margin-bottom: 22px; padding: 14px; border: 1px solid #f0d9a7; border-radius: 10px; background: #fffaf0; color: #79551a; font-size: 12px; line-height: 1.7; }
 .signout-button { margin-bottom: 18px; }
 @media (max-width: 520px) { .auth-card { padding: 28px 22px; } .auth-card h1 { font-size: 28px; } .header-actions { gap: 7px; } .header-login { padding: 8px 10px; } }
+
+
+/* Account settings */
+.account-field-label { display: block; margin-bottom: 7px; color: #667085; font-size: 11px; font-weight: 750; }
+.account-email strong { display: block; color: #344054; font-size: 14px; font-weight: 650; }
+.account-form { margin: 22px 0; }
+.account-form label { display: block; margin-bottom: 8px; color: #344054; font-size: 13px; font-weight: 750; }
+.account-form input { width: 100%; min-height: 48px; padding: 12px 13px; border: 1px solid #d0d5dd; border-radius: 9px; color: #101828; background: white; font: inherit; font-size: 14px; outline: none; }
+.account-form input:focus { border-color: #0b9b61; box-shadow: 0 0 0 3px #0b9b611a; }
+.account-help { margin: 8px 0 16px; color: #98a2b3; font-size: 11px; line-height: 1.6; }
+.account-save-button { margin-bottom: 18px; background: #08764a; border-color: #08764a; color: white; }
+.account-save-button:hover { background: #06623d; }
+.account-success { margin: 0 0 14px; padding: 11px 13px; border: 1px solid #b7e4ca; border-radius: 9px; background: #effaf4; color: #08764a; font-size: 12px; }
