@@ -6,7 +6,7 @@ export const metadata = { title: "Your account · BOI ACHIVER" };
 export const dynamic = "force-dynamic";
 
 type AccountPageProps = {
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string }>;
 };
 
 export default async function AccountPage({ searchParams }: AccountPageProps) {
