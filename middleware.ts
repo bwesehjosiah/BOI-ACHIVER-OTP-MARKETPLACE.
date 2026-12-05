@@ -3,10 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const pathname = request.nextUrl.pathname;
+
+  if (pathname === "/auth/callback" || pathname.startsWith("/api/")) return response;
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
   if (!url || !publishableKey) return response;
 
   const supabase = createServerClient(url, publishableKey, {
@@ -19,17 +21,43 @@ export async function middleware(request: NextRequest) {
           name: string;
           value: string;
           options?: Parameters<typeof response.cookies.set>[2];
-        }[]
+        }[],
+        headers: Record<string, string>
       ) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value));
       },
     },
   });
 
-  // Refreshes the auth token when needed. Do not use getSession() for authorization.
-  await supabase.auth.getUser();
+  const { data: { claims } } = await supabase.auth.getClaims();
+  const isAuthenticated = Boolean(claims);
+
+  const redirectWithCookies = (destination: URL) => {
+    const redirectResponse = NextResponse.redirect(destination);
+    response.cookies.getAll().forEach(({ name, value, ...options }) => {
+      redirectResponse.cookies.set(name, value, options);
+    });
+    return redirectResponse;
+  };
+
+  if (!isAuthenticated && pathname !== "/login") {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
+    loginUrl.searchParams.set("next", pathname + request.nextUrl.search);
+    return redirectWithCookies(loginUrl);
+  }
+
+  if (isAuthenticated && pathname === "/login") {
+    const homeUrl = request.nextUrl.clone();
+    homeUrl.pathname = "/";
+    homeUrl.search = "";
+    return redirectWithCookies(homeUrl);
+  }
+
   return response;
 }
 
