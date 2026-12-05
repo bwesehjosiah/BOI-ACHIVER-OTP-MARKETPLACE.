@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createService, updateService } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,18 @@ function Metric({ label, value, note }: { label: string; value: string | number;
   );
 }
 
-export default async function AdminPage() {
+function searchParamsMessage() {
+  return (
+    <>
+      <p className="service-form-note" aria-live="polite">
+        {typeof window === "undefined" ? "" : ""}
+      </p>
+    </>
+  );
+}
+
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ service?: string; service_error?: string }> }) {
+  const params = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -63,7 +75,7 @@ export default async function AdminPage() {
     supabase.from("wallet_transactions").select("id", { count: "exact", head: true }),
     supabase.from("payment_events").select("id", { count: "exact", head: true }),
     supabase.from("profiles").select("id, display_name, role, created_at").eq("role", "customer").order("created_at", { ascending: false }).limit(8),
-    supabase.from("services").select("id, name, country_code, price_kobo, is_active, provider_code").order("created_at", { ascending: false }).limit(8),
+    supabase.from("services").select("id, name, country_code, price_kobo, is_active, provider_code").order("created_at", { ascending: false }).limit(100),
     supabase.from("otp_orders").select("id, status, amount_kobo, currency, created_at").order("created_at", { ascending: false }).limit(8),
     supabase.from("wallet_transactions").select("id, type, amount_kobo, status, reference, created_at").order("created_at", { ascending: false }).limit(8),
     supabase.from("payment_events").select("id, provider, event_type, verified, created_at").order("created_at", { ascending: false }).limit(6),
@@ -133,10 +145,36 @@ export default async function AdminPage() {
           </section>
 
           <section className="admin-panel" id="services">
-            <div className="admin-panel-heading"><div><h2>Service catalogue</h2><p>Provider-linked services and their current availability</p></div><span>{servicesResult.data?.length ?? 0} shown</span></div>
-            <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Service</th><th>Provider</th><th>Country</th><th>Price</th><th>Status</th></tr></thead><tbody>
-              {(servicesResult.data ?? []).map((service) => <tr key={service.id}><td>{service.name}</td><td>{service.provider_code}</td><td>{service.country_code}</td><td>{nairaFromKobo(service.price_kobo)}</td><td><span className={service.is_active ? "admin-tag active" : "admin-tag"}>{service.is_active ? "Active" : "Inactive"}</span></td></tr>)}
-              {(!servicesResult.data || servicesResult.data.length === 0) && <tr><td colSpan={5} className="admin-empty">No services have been configured.</td></tr>}
+            <div className="admin-panel-heading"><div><h2>Service catalogue</h2><p>Manage provider-linked catalogue entries. New services start inactive.</p></div><span>{servicesResult.data?.length ?? 0} shown</span></div>
+            {params.service === "created" && <p className="service-feedback success">Service created as inactive.</p>}
+            {params.service === "updated" && <p className="service-feedback success">Service changes saved.</p>}
+            {params.service_error && <p className="service-feedback error">Could not save the service. Check each field and ensure the provider, service ID and country combination is unique.</p>}
+            <form action={createService} className="service-create-form">
+              <h3>Add a service</h3>
+              <div className="service-form-grid">
+                <label>Provider code<input name="provider_code" required maxLength={40} placeholder="approved_provider" /></label>
+                <label>Provider service ID<input name="provider_service_id" required maxLength={120} placeholder="Provider's exact service ID" /></label>
+                <label>Service name<input name="name" required minLength={2} maxLength={100} placeholder="Service name" /></label>
+                <label>Country code<input name="country_code" required minLength={2} maxLength={2} placeholder="NG" /></label>
+                <label>Price (NGN)<input name="price_naira" required inputMode="decimal" pattern="[0-9]+(\\.[0-9]{1,2})?" placeholder="500.00" /></label>
+              </div>
+              <p className="service-form-note">Prices are stored in kobo. Newly created services are inactive until you review and activate them.</p>
+              <button className="service-save-button" type="submit">Add inactive service</button>
+            </form>
+            <div className="admin-table-wrap"><table className="admin-table service-admin-table"><thead><tr><th>Service details</th><th>Provider</th><th>Country</th><th>Price (NGN)</th><th>Availability</th><th>Save changes</th></tr></thead><tbody>
+              {(servicesResult.data ?? []).map((service) => <tr key={service.id}><td colSpan={6}>
+                <form action={updateService} className="service-edit-form">
+                  <input type="hidden" name="service_id" value={service.id} />
+                  <label>Service<input name="name" required minLength={2} maxLength={100} defaultValue={service.name} /></label>
+                  <label>Provider<input name="provider_code" required maxLength={40} defaultValue={service.provider_code} /></label>
+                  <label>Provider service ID<input name="provider_service_id" required maxLength={120} defaultValue={service.provider_service_id} /></label>
+                  <label>Country<input name="country_code" required minLength={2} maxLength={2} defaultValue={service.country_code} /></label>
+                  <label>Price (NGN)<input name="price_naira" required inputMode="decimal" defaultValue={(Number(service.price_kobo) / 100).toFixed(2)} /></label>
+                  <label>Availability<select name="is_active" defaultValue={service.is_active ? "true" : "false"}><option value="false">Inactive</option><option value="true">Active</option></select></label>
+                  <button className="service-save-button" type="submit">Save</button>
+                </form>
+              </td></tr>)}
+              {(!servicesResult.data || servicesResult.data.length === 0) && <tr><td colSpan={6} className="admin-empty">No services have been configured. Add your first approved provider service above.</td></tr>}
             </tbody></table></div>
           </section>
 
