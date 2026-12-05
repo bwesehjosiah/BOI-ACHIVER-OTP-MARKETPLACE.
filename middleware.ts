@@ -32,8 +32,8 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const { data: { claims } } = await supabase.auth.getClaims();
-  const isAuthenticated = Boolean(claims);
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const isAuthenticated = Boolean(claimsData?.claims);
 
   const redirectWithCookies = (destination: URL) => {
     const redirectResponse = NextResponse.redirect(destination);
