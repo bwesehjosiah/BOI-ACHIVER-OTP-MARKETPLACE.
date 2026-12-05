@@ -5,10 +5,10 @@ const features = [
 ];
 
 const roadmap = [
-  { number: "01", title: "Account access", text: "Secure registration, sign-in, and personal account controls." },
-  { number: "02", title: "Service catalogue", text: "Approved providers, clear NGN prices, and service availability." },
-  { number: "03", title: "Wallet and payments", text: "Verified payment processing and a transparent transaction history." },
-  { number: "04", title: "Order dashboard", text: "Order progress, expiry information, and support pathways." }
+  { number: "01", title: "Account access", text: "Secure Google sign-in, personal details, and account controls.", status: "In progress" },
+  { number: "02", title: "Service catalogue", text: "Approved providers, clear NGN prices, and service availability.", status: "Coming soon" },
+  { number: "03", title: "Wallet and payments", text: "Verified payment processing and a transparent transaction history.", status: "Coming soon" },
+  { number: "04", title: "Order dashboard", text: "Order progress, expiry information, and support pathways.", status: "Coming soon" }
 ];
 
 export default function HomePage() {
@@ -62,7 +62,7 @@ export default function HomePage() {
             {roadmap.map((item) => <article className="roadmap-card" key={item.number}>
               <span className="roadmap-number">{item.number}</span>
               <div><h3>{item.title}</h3><p>{item.text}</p></div>
-              <span className="coming-soon">Coming soon</span>
+              <span className="coming-soon">{item.status}</span>
             </article>)}
           </div>
         </div>
