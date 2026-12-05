@@ -162,3 +162,21 @@ footer { padding: 25px 0; border-top: 1px solid #e5eaf0; color: #667085; font-si
   .admin-panel { padding: 15px 10px 6px; }
   .admin-table th, .admin-table td { padding: 11px 9px; }
 }
+
+
+/* Admin service catalogue management */
+.service-create-form { margin: 18px 0 22px; padding: 17px; border: 1px solid #dcefe4; border-radius: 11px; background: #f8fcf9; }
+.service-create-form h3 { margin: 0 0 14px; font-size: 13px; }
+.service-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.service-create-form label, .service-edit-form label { display: grid; gap: 6px; color: #667085; font-size: 10px; font-weight: 750; }
+.service-create-form input, .service-edit-form input, .service-edit-form select { width: 100%; min-width: 0; min-height: 38px; padding: 8px 9px; border: 1px solid #d0d5dd; border-radius: 7px; background: #fff; color: #344054; font: inherit; font-size: 11px; }
+.service-form-note { margin: 11px 0; color: #667085; font-size: 10px; line-height: 1.6; }
+.service-save-button { min-height: 37px; padding: 8px 13px; border: 0; border-radius: 7px; background: #08764a; color: #fff; font-size: 10px; font-weight: 800; cursor: pointer; }
+.service-save-button:hover { background: #06623d; }
+.service-edit-form { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr .55fr .8fr .75fr auto; align-items: end; gap: 9px; min-width: 920px; padding: 7px 0; }
+.service-admin-table td { white-space: normal; }
+.service-feedback { margin: 10px 0; padding: 10px 12px; border-radius: 8px; font-size: 11px; }
+.service-feedback.success { border: 1px solid #b7e4ca; background: #effaf4; color: #08764a; }
+.service-feedback.error { border: 1px solid #f0d9a7; background: #fffaf0; color: #79551a; }
+@media (max-width: 900px) { .service-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .service-form-grid { grid-template-columns: 1fr; } .service-create-form { padding: 13px; } }
