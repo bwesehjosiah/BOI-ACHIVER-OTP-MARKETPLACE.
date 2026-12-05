@@ -46,7 +46,7 @@ function readService(formData: FormData) {
 
 export async function createService(formData: FormData) {
   const supabase = await requireAdmin();
-  let service;
+  let service: ReturnType<typeof readService>;
   try {
     service = readService(formData);
   } catch {
