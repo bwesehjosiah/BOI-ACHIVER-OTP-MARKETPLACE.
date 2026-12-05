@@ -13,7 +13,10 @@ export default function GoogleSignInButton() {
 
     try {
       const supabase = createClient();
-      const redirectTo = new URL("/auth/callback?next=/account", window.location.origin);
+      const requestedNext = new URLSearchParams(window.location.search).get("next");
+      const safeNext = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\") ? requestedNext : "/";
+      const redirectTo = new URL("/auth/callback", window.location.origin);
+      redirectTo.searchParams.set("next", safeNext);
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
