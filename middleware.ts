@@ -43,7 +43,9 @@ export async function middleware(request: NextRequest) {
     return redirectResponse;
   };
 
-  if (!isAuthenticated && pathname !== "/login") {
+  // Keep the public landing page and sign-in page accessible to visitors.
+  // Protect account and marketplace application routes until Google sign-in.
+  if (!isAuthenticated && pathname !== "/login" && pathname !== "/") {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
