@@ -32,16 +32,6 @@ function Metric({ label, value, note }: { label: string; value: string | number;
   );
 }
 
-function searchParamsMessage() {
-  return (
-    <>
-      <p className="service-form-note" aria-live="polite">
-        {typeof window === "undefined" ? "" : ""}
-      </p>
-    </>
-  );
-}
-
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ service?: string; service_error?: string }> }) {
   const params = await searchParams;
   const supabase = await createClient();
