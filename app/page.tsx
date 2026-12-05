@@ -17,7 +17,7 @@ export default function HomePage() {
       <a href="/" className="brand">BOI ACHIVER<span>.</span></a>
       <div className="header-right">
         <span className="market-label">OTP Marketplace · NGN</span>
-        <span className="preview-pill"><i /> Preview mode</span>
+        <div className="header-actions"><Link className="header-login" href="/login">Sign in</Link><span className="preview-pill"><i /> Preview mode</span></div>
       </div>
     </header>
 
