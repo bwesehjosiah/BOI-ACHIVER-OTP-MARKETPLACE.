@@ -13,8 +13,9 @@ export default async function AccountPage() {
   async function signOut() {
     "use server";
     const client = await createClient();
-    await client.auth.signOut();
-    redirect("/");
+    const { error } = await client.auth.signOut();
+    if (error) throw error;
+    redirect("/login?logged_out=1");
   }
 
   return (
