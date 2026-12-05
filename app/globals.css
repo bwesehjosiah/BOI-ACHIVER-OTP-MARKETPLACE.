@@ -65,3 +65,26 @@ footer { padding: 25px 0; border-top: 1px solid #e5eaf0; color: #667085; font-si
   .safety-section { padding-top: 42px; padding-bottom: 42px; }
   .footer-inner { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Google authentication */
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.header-login { color: #08764a; font-size: 13px; font-weight: 800; padding: 9px 13px; border: 1px solid #cce8d8; border-radius: 9px; background: #fff; }
+.header-login:hover { background: #effaf4; }
+.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; background: radial-gradient(circle at 85% 10%, #d9f7e8 0, transparent 30%), #f7faf8; }
+.auth-card { width: min(100%, 460px); padding: 38px; border: 1px solid #e5eaf0; border-radius: 20px; background: white; box-shadow: 0 18px 60px #10182812; }
+.auth-brand { display: inline-block; margin-bottom: 38px; }
+.auth-kicker { color: #08764a; font-size: 10px; font-weight: 850; letter-spacing: .14em; }
+.auth-card h1 { margin: 12px 0 10px; font-size: 32px; line-height: 1.12; letter-spacing: -.045em; }
+.auth-description { margin: 0 0 26px; color: #667085; font-size: 14px; line-height: 1.75; }
+.google-auth-wrap { width: 100%; }
+.google-auth-button { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 12px; border: 1px solid #d0d5dd; border-radius: 10px; background: white; color: #243044; font-size: 14px; font-weight: 750; cursor: pointer; transition: background .15s ease, box-shadow .15s ease; }
+.google-auth-button:hover { background: #f9fafb; box-shadow: 0 4px 14px #10182812; }
+.google-auth-button:disabled { opacity: .65; cursor: wait; }
+.auth-error { margin: 12px 0 0; color: #b42318; font-size: 12px; line-height: 1.5; }
+.auth-terms { margin: 22px 0; color: #98a2b3; font-size: 11px; line-height: 1.7; text-align: center; }
+.auth-back { display: block; color: #08764a; font-size: 13px; font-weight: 700; text-align: center; }
+.account-email { margin: 20px 0; padding: 14px; border: 1px solid #e5eaf0; border-radius: 10px; background: #f9fafb; color: #344054; font-size: 14px; overflow-wrap: anywhere; }
+.account-notice { margin-bottom: 22px; padding: 14px; border: 1px solid #f0d9a7; border-radius: 10px; background: #fffaf0; color: #79551a; font-size: 12px; line-height: 1.7; }
+.signout-button { margin-bottom: 18px; }
+@media (max-width: 520px) { .auth-card { padding: 28px 22px; } .auth-card h1 { font-size: 28px; } .header-actions { gap: 7px; } .header-login { padding: 8px 10px; } }
