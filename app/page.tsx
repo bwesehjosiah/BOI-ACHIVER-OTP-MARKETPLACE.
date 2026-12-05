@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 const features = [
   { title: "Clear NGN pricing", text: "See service prices in Nigerian naira before a purchase flow is enabled.", status: "In preparation" },
   { title: "Order visibility", text: "A planned dashboard will show order status, expiry windows, and transaction history.", status: "Coming soon" },
@@ -19,7 +17,7 @@ export default function HomePage() {
       <a href="/" className="brand">BOI ACHIVER<span>.</span></a>
       <div className="header-right">
         <span className="market-label">OTP Marketplace · NGN</span>
-        <div className="header-actions"><Link className="header-login" href="/login">Sign in</Link><span className="preview-pill"><i /> Preview mode</span></div>
+        <div className="header-actions"><a className="header-login" href="/login">Sign in</a><span className="preview-pill"><i /> Preview mode</span></div>
       </div>
     </header>
 
