@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const features = [
   { title: "Clear NGN pricing", text: "See service prices in Nigerian naira before a purchase flow is enabled.", status: "In preparation" },
   { title: "Order visibility", text: "A planned dashboard will show order status, expiry windows, and transaction history.", status: "Coming soon" },
