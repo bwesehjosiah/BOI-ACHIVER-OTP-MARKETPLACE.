@@ -65,7 +65,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     supabase.from("wallet_transactions").select("id", { count: "exact", head: true }),
     supabase.from("payment_events").select("id", { count: "exact", head: true }),
     supabase.from("profiles").select("id, display_name, role, created_at").eq("role", "customer").order("created_at", { ascending: false }).limit(8),
-    supabase.from("services").select("id, name, country_code, price_kobo, is_active, provider_code").order("created_at", { ascending: false }).limit(100),
+    supabase.from("services").select("id, name, country_code, price_kobo, is_active, provider_code, provider_service_id").order("created_at", { ascending: false }).limit(100),
     supabase.from("otp_orders").select("id, status, amount_kobo, currency, created_at").order("created_at", { ascending: false }).limit(8),
     supabase.from("wallet_transactions").select("id, type, amount_kobo, status, reference, created_at").order("created_at", { ascending: false }).limit(8),
     supabase.from("payment_events").select("id, provider, event_type, verified, created_at").order("created_at", { ascending: false }).limit(6),
