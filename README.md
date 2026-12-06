@@ -8,7 +8,7 @@ A Nigerian-naira marketplace foundation for legitimate, provider-authorized SMS 
 - Next.js App Router + TypeScript
 - Tailwind CSS
 - Supabase (PostgreSQL + Auth)
-- Paystack (NGN payments)
+- Flutterwave (planned NGN payments integration; live processing awaits account validation)
 - Server-side SMS provider adapter
 - Vercel deployment
 
@@ -25,7 +25,7 @@ Initial scaffold. The landing page and health endpoint are included. Live purcha
 Apply `supabase/migrations/0001_initial_schema.sql` to a new Supabase project after reviewing its RLS policies.
 
 ## Security
-Never commit secrets. Keep Supabase service-role, Paystack secret, and SMS provider keys server-side. Verify Paystack webhook signatures, make payment processing idempotent, enforce server-side authorization and rate limits, and audit wallet/order mutations.
+Never commit secrets. Keep Supabase service-role, Paystack secret, and SMS provider keys server-side. Verify Flutterwave webhook signatures, make payment processing idempotent, enforce server-side authorization and rate limits, and audit wallet/order mutations.
 
 ## Provider integration
-The provider adapter is deliberately a placeholder. Implement it only from the provider's official API documentation; do not guess endpoints or response formats. Publish clear Terms, Privacy, refund, expiry, and acceptable-use policies before launch.
+The SMS provider adapter is deliberately a placeholder. Implement it only from the provider's official API documentation when received; do not guess endpoints or response formats. Flutterwave live payments also remain disabled until the merchant account is validated and webhook verification plus idempotent payment processing have passed test-mode checks. Publish clear Terms, Privacy, refund, expiry, and acceptable-use policies before launch.
