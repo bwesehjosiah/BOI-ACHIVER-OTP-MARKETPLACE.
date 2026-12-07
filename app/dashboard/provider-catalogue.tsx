@@ -30,12 +30,6 @@ const longTermProducts = [
   { value: "global", label: "Global · Long-term" },
 ] as const;
 
-function moneyUsd(value: string | number) {
-  const amount = Number(value);
-  if (!Number.isFinite(amount)) return "—";
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 }).format(amount);
-}
-
 export default function ProviderCatalogue() {
   const [type, setType] = useState<string>("usa1");
   const [product, setProduct] = useState<string>("usa-1d");
