@@ -40,15 +40,6 @@ function formatNaira(amount: number) {
   }).format(amount);
 }
 
-function formatUsd(amount: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
-  }).format(amount);
-}
-
 export default function ProviderCatalogue() {
   const [country, setCountry] = useState("");
   const [server, setServer] = useState("1");
@@ -205,8 +196,8 @@ export default function ProviderCatalogue() {
 
       {country && exchangeRate && (
         <div className="catalogue-rate-note">
-          <span>Live supplier prices converted to NGN</span>
-          <span>1 USD = {formatNaira(exchangeRate.ngn_per_usd)} · Updated {rateUpdated}</span>
+          <span>Prices shown in Nigerian naira</span>
+          <span>Updated {rateUpdated}</span>
         </div>
       )}
       {country && !loading && services.length > 0 && !exchangeRate && (
@@ -237,12 +228,10 @@ export default function ProviderCatalogue() {
                   <div className="customer-service-info">
                     <h3>{item.name}</h3>
                     <p>{displayCountry} · Server {server}</p>
-                    <span className="customer-service-usd">{formatUsd(Number.isFinite(usd) ? usd : 0)} supplier price</span>
-                    {supplierNaira !== null && <span className="customer-service-usd">{formatNaira(supplierNaira)} converted base price</span>}
                   </div>
                   <div className="customer-service-action">
                     <strong className="customer-service-naira">{naira === null ? "—" : formatNaira(naira)}</strong>
-                    <span className="customer-service-usd">{rule?.customer_price_kobo !== null && rule?.customer_price_kobo !== undefined ? "Admin fixed price" : "Includes " + markup.toFixed(2) + "% marketplace markup"}</span>
+                    <span className="customer-service-usd">Approved price</span>
                     <span className="service-pending">Admin approved · checkout pending</span>
                     <button type="button" disabled>Purchase coming soon</button>
                   </div>
@@ -253,7 +242,7 @@ export default function ProviderCatalogue() {
         ) : country && !error && !loading ? <p className="admin-empty">No admin-approved services are available on Server {server} for {displayCountry} yet.</p> :
           !country && !countryLoading && !error ? <p className="admin-empty">Choose a country to load its available services and prices.</p> : null}
 
-      <p className="catalogue-disclaimer">Only services explicitly approved by BOI ACHIVER admin are displayed. Prices use the current supplier price and NGN exchange rate with the approved markup or fixed price. Paid checkout remains disabled until payment verification and provider purchase safeguards are ready.</p>
+      <p className="catalogue-disclaimer">Only services explicitly approved by BOI ACHIVER admin are displayed. All prices are displayed in Nigerian naira using the approved customer price. Paid checkout remains disabled until payment verification and provider purchase safeguards are ready.</p>
     </section>
   );
 }
