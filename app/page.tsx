@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const features = [
   { icon: "₦", title: "Upfront NGN pricing", text: "Review service pricing before confirming any order. No hidden fees or surprise deductions.", status: "Planned" },
@@ -20,7 +20,7 @@ export default function HomePage() {
   const [soundOn, setSoundOn] = useState(false);
   const audioContext = useRef<AudioContext | null>(null);
 
-  const playMessageChime = () => {
+  const playMessageChime = useCallback(() => {
     const context = audioContext.current;
     if (!context || context.state !== "running") return;
     const now = context.currentTime;
@@ -37,7 +37,7 @@ export default function HomePage() {
       oscillator.start(now + index * 0.12);
       oscillator.stop(now + index * 0.12 + 0.22);
     });
-  };
+  }, []);
 
   const toggleMessageSound = async () => {
     if (soundOn) {
@@ -65,7 +65,7 @@ export default function HomePage() {
       window.clearTimeout(firstChime);
       if (repeatingChime !== undefined) window.clearInterval(repeatingChime);
     };
-  }, [soundOn]);
+  }, [soundOn, playMessageChime]);
 
   return <>
     <header className="container site-header">
