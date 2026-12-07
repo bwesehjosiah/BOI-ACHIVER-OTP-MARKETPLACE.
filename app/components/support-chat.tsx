@@ -116,7 +116,7 @@ export default function SupportChat() {
     try {
       const supabase = createClient();
       let activeTicketId = ticketId;
-      if (!activeTicketId || ticketStatus === "closed") {
+      if (!activeTicketId || ticketStatus !== "open") {
         const subject = value.replace(/\s+/g, " ").slice(0, 116) || "Customer support request";
         const { data: ticket, error: ticketError } = await supabase.from("support_tickets").insert({ user_id: user.id, subject, status: "open" }).select("id,status").single();
         if (ticketError || !ticket) throw ticketError ?? new Error("Could not open a support request.");
