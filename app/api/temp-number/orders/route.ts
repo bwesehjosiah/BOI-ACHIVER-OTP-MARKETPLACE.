@@ -72,6 +72,12 @@ export async function POST(request: NextRequest) {
     }
 
     let order = existingResult.data as Record<string, unknown> | null;
+    if (order) {
+      const storedBody = order.provider_request_body as { service?: string } | null;
+      if (!storedBody || storedBody.service !== parsed.data.service) {
+        return NextResponse.json({ error: "This Idempotency-Key was already used for a different service." }, { status: 409 });
+      }
+    }
     if (order && order.provider_order_id) {
       return NextResponse.json({ order: toPublicOrder(order), replayed: true });
     }
