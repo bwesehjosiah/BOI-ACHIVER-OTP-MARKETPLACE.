@@ -196,8 +196,7 @@ export default function ProviderCatalogue() {
 
       {country && exchangeRate && (
         <div className="catalogue-rate-note">
-          <span>Prices shown in Nigerian naira</span>
-          <span>Updated {rateUpdated}</span>
+          <span>Live prices in Nigerian naira (₦)</span>
         </div>
       )}
       {country && !loading && services.length > 0 && !exchangeRate && (
