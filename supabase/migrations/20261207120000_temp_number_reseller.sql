@@ -50,7 +50,7 @@ begin
     or p_idempotency_key !~ '^[A-Za-z0-9_.:-]{8,128}$'
     or p_provider_request_body is null
     or jsonb_typeof(p_provider_request_body) <> 'object'
-    or p_provider_request_body ->> 'service' <> p_service_code then
+    or coalesce(p_provider_request_body ->> 'service', '') <> p_service_code then
     raise exception 'invalid_order_request';
   end if;
 
