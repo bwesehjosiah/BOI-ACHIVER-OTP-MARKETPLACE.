@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createService, updateService } from "./actions";
+import { createService, updateService, saveDefaultMarkup, saveProviderPriceRule, toggleProviderPriceRule } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +32,7 @@ function Metric({ label, value, note }: { label: string; value: string | number;
   );
 }
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ service?: string; service_error?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ service?: string; service_error?: string; pricing?: string }> }) {
   const params = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -71,7 +71,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     supabase.from("payment_events").select("id, provider, event_type, verified, created_at").order("created_at", { ascending: false }).limit(6),
   ]);
 
-  const queryErrors = [
+  const [pricingSettingsResult, pricingRulesResult] = await Promise.all([\n    supabase.from("marketplace_settings").select("default_markup_percent, updated_at").eq("singleton", true).maybeSingle(),\n    supabase.from("provider_price_rules").select("id, provider_code, provider_service_id, catalogue_type, country_name, service_name, markup_percent, customer_price_kobo, is_active, updated_at").order("updated_at", { ascending: false }).limit(100),\n  ]);\n\n  const queryErrors = [
     customersCount.error, servicesCount.error, ordersCount.error,
     transactionsCount.error, paymentEventsCount.error, customersResult.error,
     servicesResult.error, ordersResult.error, transactionsResult.error, paymentEventsResult.error,
@@ -92,7 +92,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <p className="admin-side-label">WORKSPACE</p>
           <a className="admin-side-link active" href="#overview">Overview</a>
           <a className="admin-side-link" href="#customers">Customers</a>
-          <a className="admin-side-link" href="#services">Services</a>
+          <a className="admin-side-link" href="#services">Services</a>\n          <a className="admin-side-link" href="#pricing">Customer pricing</a>
           <a className="admin-side-link" href="#orders">Orders</a>
           <a className="admin-side-link" href="#transactions">Transactions</a>
           <a className="admin-side-link" href="#payments">Payment events</a>
@@ -168,7 +168,47 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             </tbody></table></div>
           </section>
 
-          <section className="admin-panel" id="orders">
+
+          <section className="admin-panel" id="pricing">
+            <div className="admin-panel-heading"><div><h2>Customer pricing & profit</h2><p>Set a marketplace-wide margin or override individual provider services. Changes affect catalogue prices only; ordering is still disabled.</p></div><span>{pricingRulesResult.data?.length ?? 0} rules</span></div>
+            {params.pricing === "saved" && <p className="service-feedback success">Default markup updated. Customer catalogue prices will use the new margin.</p>}
+            {params.pricing === "rule_saved" && <p className="service-feedback success">Service pricing rule saved and published to customers.</p>}
+            {params.pricing === "invalid" && <p className="service-feedback error">Check the pricing fields. Enter valid amounts and use either a percentage margin or a fixed customer price, not both.</p>}
+            {params.pricing === "error" && <p className="service-feedback error">Pricing could not be saved. Please retry and check database permissions.</p>}
+            <form action={saveDefaultMarkup} className="service-create-form">
+              <h3>Default profit margin</h3>
+              <div className="service-form-grid">
+                <label>Markup percentage (%)<input name="default_markup_percent" type="number" min="0" max="1000" step="0.01" required defaultValue={Number(pricingSettingsResult.data?.default_markup_percent ?? 15).toFixed(2)} /></label>
+              </div>
+              <p className="service-form-note">Applied to the live USD supplier price after conversion to NGN. Example: 15% adds ₦150 to a ₦1,000 supplier-converted price. A service-specific rule below takes priority.</p>
+              <button className="service-save-button" type="submit">Save default markup</button>
+            </form>
+            <form action={saveProviderPriceRule} className="service-create-form">
+              <h3>Add or update a service price rule</h3>
+              <div className="service-form-grid">
+                <label>Provider code<input name="provider_code" required defaultValue="bypassservice" /></label>
+                <label>Provider service ID<input name="provider_service_id" required placeholder="Exact ID from provider catalogue" /></label>
+                <label>Service name<input name="service_name" required placeholder="e.g. WhatsApp" /></label>
+                <label>Country / destination<input name="country_name" required placeholder="United States (USA) or country name" /></label>
+                <label>Catalogue / server<select name="catalogue_type" defaultValue="usa3"><option value="global">Global catalogue</option><option value="usa1">USA · Server 1</option><option value="usa2">USA · Server 2</option><option value="usa3">USA · Server 3</option></select></label>
+                <label>Service markup (%)<input name="markup_percent" type="number" min="0" max="1000" step="0.01" placeholder="Blank = use default" /></label>
+                <label>Fixed customer price (NGN)<input name="customer_price_naira" type="number" min="0" step="0.01" placeholder="Blank = use markup" /></label>
+              </div>
+              <p className="service-form-note">Use either a service markup or a fixed NGN customer price. Leave both blank to use the default margin. Saving the same provider ID, destination and server updates its existing rule.</p>
+              <button className="service-save-button" type="submit">Save service pricing rule</button>
+            </form>
+            <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Service</th><th>Destination / server</th><th>Pricing rule</th><th>Status</th><th>Action</th></tr></thead><tbody>
+              {(pricingRulesResult.data ?? []).map((rule) => <tr key={rule.id}>
+                <td><strong>{rule.service_name}</strong><br /><small className="admin-mono">ID: {rule.provider_service_id}</small></td>
+                <td>{rule.country_name}<br /><small>{rule.catalogue_type === "global" ? "Global" : "USA · Server " + rule.catalogue_type.slice(-1)}</small></td>
+                <td>{rule.customer_price_kobo !== null ? "Fixed " + nairaFromKobo(rule.customer_price_kobo) : rule.markup_percent !== null ? Number(rule.markup_percent).toFixed(2) + "% markup" : "Default markup"}</td>
+                <td><span className={rule.is_active ? "admin-tag active" : "admin-tag"}>{rule.is_active ? "Active" : "Paused"}</span></td>
+                <td><form action={toggleProviderPriceRule}><input type="hidden" name="rule_id" value={rule.id} /><input type="hidden" name="is_active" value={rule.is_active ? "false" : "true"} /><button className="service-save-button" type="submit">{rule.is_active ? "Pause" : "Activate"}</button></form></td>
+              </tr>)}
+              {(!pricingRulesResult.data || pricingRulesResult.data.length === 0) && <tr><td colSpan={5} className="admin-empty">No service-specific pricing rules yet. The default margin will apply to all provider catalogue services.</td></tr>}
+            </tbody></table></div>
+          </section>
+\n          <section className="admin-panel" id="orders">
             <div className="admin-panel-heading"><div><h2>Recent orders</h2><p>Order records only; OTP fulfilment remains disabled</p></div><span>{ordersResult.data?.length ?? 0} shown</span></div>
             <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Order</th><th>Status</th><th>Amount</th><th>Created</th></tr></thead><tbody>
               {(ordersResult.data ?? []).map((order) => <tr key={order.id}><td className="admin-mono">{order.id.slice(0, 8)}…</td><td><span className="admin-tag">{order.status}</span></td><td>{nairaFromKobo(order.amount_kobo)}</td><td>{dateLabel(order.created_at)}</td></tr>)}
