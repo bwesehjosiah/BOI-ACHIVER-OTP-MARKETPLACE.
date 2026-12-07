@@ -4,6 +4,7 @@ import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ProviderCatalogue from "./dashboard/provider-catalogue";
+import WalletFunding from "./dashboard/wallet-funding";
 
 export default function HomePage() {
   const [signedIn, setSignedIn] = useState(false);
@@ -136,7 +137,7 @@ export default function HomePage() {
             <div className="section-heading"><span className="section-kicker">YOUR ACTIVITY</span><h2>My verification orders</h2><p className="muted">Active numbers, received SMS codes and completed orders will appear here.</p></div>
             <div className="marketplace-empty-orders"><span className="marketplace-empty-icon">⌁</span><strong>No active orders yet</strong><p>Order tracking opens when live number purchasing and payment verification are enabled.</p></div>
           </section>
-          <section className="container marketplace-wallet"><div><span className="section-kicker">ACCOUNT BALANCE</span><h2>Wallet</h2><p>Wallet funding will open after Flutterwave merchant verification and payment checks are complete.</p></div><span className="wallet-coming-soon">Coming soon</span></section>
+          <WalletFunding />
         </main>
       ) : (
         <>
