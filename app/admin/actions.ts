@@ -85,7 +85,7 @@ export async function saveDefaultMarkup(formData: FormData) {
   const supabase = await requireAdmin();
   const value = String(formData.get("default_markup_percent") ?? "").trim();
   const markup = Number(value);
-  if (!/^\\d+(\\.\\d{1,2})?$/.test(value) || !Number.isFinite(markup) || markup < 0 || markup > 1000) {
+  if (!/^\d+(\.\d{1,2})?$/.test(value) || !Number.isFinite(markup) || markup < 0 || markup > 1000) {
     redirect("/admin?pricing=invalid#pricing");
   }
   const { data: { user } } = await supabase.auth.getUser();
@@ -115,8 +115,8 @@ export async function saveProviderPriceRule(formData: FormData) {
   if (!/^[a-z0-9_-]{2,40}$/.test(provider_code) || !provider_service_id || provider_service_id.length > 120 ||
       !["global", "usa1", "usa2", "usa3"].includes(catalogue_type) ||
       !country_name || country_name.length > 100 || service_name.length < 2 || service_name.length > 100 ||
-      (markup !== null && (!Number.isFinite(markup) || markup < 0 || markup > 1000 || !/^\\d+(\\.\\d{1,2})?$/.test(markupText))) ||
-      (fixed !== null && (!Number.isFinite(fixed) || fixed < 0 || fixed > 100000000 || !/^\\d+(\\.\\d{1,2})?$/.test(fixedText))) ||
+      (markup !== null && (!Number.isFinite(markup) || markup < 0 || markup > 1000 || !/^\d+(\.\d{1,2})?$/.test(markupText))) ||
+      (fixed !== null && (!Number.isFinite(fixed) || fixed < 0 || fixed > 100000000 || !/^\d+(\.\d{1,2})?$/.test(fixedText))) ||
       (markup !== null && fixed !== null)) {
     redirect("/admin?pricing=invalid#pricing");
   }
