@@ -8,7 +8,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers: cors });
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   const url = Deno.env.get("SUPABASE_URL"), anonKey = Deno.env.get("SUPABASE_ANON_KEY"), serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), flutterwaveKey = Deno.env.get("FLW_SECRET_KEY");
-  const environment = Deno.env.get("FLW_ENVIRONMENT") ?? "sandbox", liveEnabled = Deno.env.get("FLW_LIVE_PAYMENTS_ENABLED") === "true";
+  const environment = Deno.env.get("FLW_ENVIRONMENT") ?? "disabled", liveEnabled = Deno.env.get("FLW_LIVE_PAYMENTS_ENABLED") === "true";
   if (!token || !url || !anonKey || !serviceKey) return Response.json({ error: "Payment service is not configured." }, { status: 503, headers: cors });
   if (!flutterwaveKey) return Response.json({ error: "Flutterwave credentials are not configured." }, { status: 503, headers: cors });
   if (environment === "production" && !liveEnabled) return Response.json({ error: "Live payments are locked until merchant verification and final checks are complete." }, { status: 403, headers: cors });
