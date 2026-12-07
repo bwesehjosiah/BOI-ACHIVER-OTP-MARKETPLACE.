@@ -18,7 +18,7 @@ export default function HomePage() {
     <header className="container site-header">
       <a href="/" className="brand" aria-label="BOI ACHIVER home">
         <span className="brand-mark"><Image src="/brand/boi-achiver-mark.svg" alt="" width={44} height={44} priority /></span>
-        <span className="brand-name">BOI ACHIVER<span className="brand-period">.</span><small>OTP MARKETPLACE</small></span>
+        <span className="brand-name"><span className="brand-wordmark" aria-label="BOI ACHIVER">{Array.from("BOI ACHIVER").map((letter, index) => <span className="brand-letter" aria-hidden="true" key={index}>{letter === " " ? "\u00a0" : letter}</span>)}<span className="brand-period">.</span></span><small>OTP MARKETPLACE</small></span>
       </a>
       <nav className="main-nav" aria-label="Main navigation">
         <a href="#features">Why BOI ACHIVER</a>
