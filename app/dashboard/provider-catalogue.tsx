@@ -61,7 +61,6 @@ export default function ProviderCatalogue() {
   const [error, setError] = useState("");
   const [defaultMarkup, setDefaultMarkup] = useState(15);
   const [pricingLoaded, setPricingLoaded] = useState(false);
-  const [pricingLoaded, setPricingLoaded] = useState(false);
   const [priceRules, setPriceRules] = useState<PriceRule[]>([]);
 
   const requestProvider = useCallback(async (params: URLSearchParams): Promise<ProviderResult> => {
