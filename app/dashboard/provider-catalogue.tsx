@@ -182,7 +182,7 @@ export default function ProviderCatalogue() {
           <h2>Choose a verification service</h2>
           <p>Select your destination, then choose the provider server.</p>
         </div>
-        <span>{loading ? "Refreshing…" : country ? `${serverServices.length} services · Server ${server}` : `${countries.length} countries`}</span>
+        <span>{loading ? "Refreshing…" : country ? `${approvedServices.length} approved services · Server ${server}` : `${countries.length} countries`}</span>
       </div>
 
       <div className="catalogue-controls">
@@ -250,7 +250,7 @@ export default function ProviderCatalogue() {
               );
             })}
           </div>
-        ) : country && !error && !loading ? <p className="admin-empty">No services are available on Server {server} for {displayCountry}.</p> :
+        ) : country && !error && !loading ? <p className="admin-empty">No admin-approved services are available on Server {server} for {displayCountry} yet.</p> :
           !country && !countryLoading && !error ? <p className="admin-empty">Choose a country to load its available services and prices.</p> : null}
 
       <p className="catalogue-disclaimer">Only services explicitly approved by BOI ACHIVER admin are displayed. Prices use the current supplier price and NGN exchange rate with the approved markup or fixed price. Paid checkout remains disabled until payment verification and provider purchase safeguards are ready.</p>
