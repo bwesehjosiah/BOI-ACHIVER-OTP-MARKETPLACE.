@@ -394,3 +394,68 @@ html { scroll-behavior:smooth; scroll-padding-top:24px; }
   }
   body::before,body::after { display:none !important; }
 }
+
+
+/* Premium BOI ACHIVER identity and animated SMS phone showcase */
+.brand-mark { position:relative; isolation:isolate; overflow:visible; }
+.brand-mark:before { content:""; position:absolute; inset:-4px; border:1px solid #0b9b6140; border-radius:15px; animation:ba-brand-ring 3.2s ease-in-out infinite; }
+.brand-mark > span { display:block; animation:ba-brand-shine 4.8s ease-in-out infinite; }
+.brand-name { display:grid; gap:3px; }
+.brand-name small { color:#84918b; font-size:8px; font-weight:800; letter-spacing:.17em; }
+@keyframes ba-brand-ring { 0%,100% { transform:scale(.96); opacity:.3; } 50% { transform:scale(1.13); opacity:.9; } }
+@keyframes ba-brand-shine { 0%,65%,100% { text-shadow:none; } 78% { text-shadow:0 0 13px #0b9b6170; } }
+.hero { padding:72px 0 82px; }
+.hero-grid { grid-template-columns:minmax(0,1.02fr) minmax(340px,.98fr); gap:54px; }
+.hero-content { max-width:610px; }
+.hero h1 { font-size:clamp(43px,5.1vw,64px); line-height:1.04; }
+.hero h1 span { background:linear-gradient(100deg,#08764a,#19a66d); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.sms-stage { position:relative; min-height:510px; display:grid; place-items:center; isolation:isolate; overflow:hidden; border:1px solid #e0eee5; border-radius:28px; background:radial-gradient(ellipse at 50% 42%,#e0f5e8 0,transparent 48%),linear-gradient(145deg,#f8fcf9,#edf7f1); }
+.sms-orbit { position:absolute; left:50%; top:49%; border:1px solid #b9dfc8; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
+.sms-orbit-one { width:360px; height:360px; animation:ba-orbit 18s linear infinite; }
+.sms-orbit-two { width:445px; height:445px; border-color:#d0e9d9; animation:ba-orbit 28s linear infinite reverse; }
+@keyframes ba-orbit { to { transform:translate(-50%,-50%) rotate(360deg); } }
+.sms-caption { position:absolute; z-index:2; top:30px; left:0; right:0; display:flex; align-items:center; justify-content:center; gap:9px; color:#527263; font-size:9px; font-weight:900; letter-spacing:.16em; }
+.sms-live-dot { width:7px; height:7px; border-radius:50%; background:#0b9b61; box-shadow:0 0 0 5px #0b9b611c; animation:ba-live-pulse 1.8s ease-out infinite; }
+@keyframes ba-live-pulse { 0% { box-shadow:0 0 0 0 #0b9b6140; } 100% { box-shadow:0 0 0 9px #0b9b6100; } }
+.phone-device { position:relative; z-index:1; width:224px; height:420px; padding:7px; border:2px solid #263b30; border-radius:34px; background:linear-gradient(145deg,#344b3f,#101c16); box-shadow:0 30px 65px #173e2b32,0 8px 18px #173e2b1b,inset 0 0 0 1px #ffffff30; animation:ba-phone-float 5s ease-in-out infinite; }
+@keyframes ba-phone-float { 0%,100% { transform:translateY(4px) rotate(-1deg); } 50% { transform:translateY(-8px) rotate(1deg); } }
+.phone-screen { position:relative; height:100%; overflow:hidden; border-radius:27px; padding:14px 12px; background:linear-gradient(180deg,#f8fcf9,#edf5ef); }
+.phone-statusbar { display:flex; justify-content:space-between; padding:0 8px; color:#24372c; font-size:8px; font-weight:900; }
+.phone-notch { position:absolute; top:5px; left:50%; width:68px; height:15px; border-radius:0 0 12px 12px; background:#1c2b22; transform:translateX(-50%); }
+.phone-app-head { display:flex; align-items:center; gap:8px; margin-top:23px; padding-bottom:15px; border-bottom:1px solid #e2ebe4; }
+.phone-back,.phone-menu { color:#638071; font-size:21px; }
+.phone-avatar,.notification-icon { display:grid; place-items:center; flex:0 0 29px; width:29px; height:29px; border-radius:10px; background:#08764a; color:#fff; font-size:9px; font-weight:900; }
+.phone-contact { display:grid; gap:3px; }
+.phone-contact strong { color:#1c3326; font-size:9px; }
+.phone-contact small { color:#829087; font-size:8px; }
+.phone-menu { margin-left:auto; font-size:14px; }
+.phone-date { margin:19px 0 12px; color:#98a69d; font-size:7px; font-weight:900; letter-spacing:.12em; text-align:center; }
+.message-intro { margin-bottom:9px; color:#66796e; font-size:9px; text-align:center; }
+.message-bubble { display:grid; gap:7px; max-width:174px; padding:11px; border-radius:13px; box-shadow:0 4px 12px #183b280a; }
+.message-bubble-in { border:1px solid #dcebe1; border-top-left-radius:4px; background:#fff; animation:ba-message-arrive 8s ease-in-out infinite; }
+@keyframes ba-message-arrive { 0%,12% { opacity:0; transform:translateY(13px) scale(.96); } 22%,78% { opacity:1; transform:translateY(0) scale(1); } 88%,100% { opacity:0; transform:translateY(-5px) scale(.98); } }
+.message-label { color:#08764a; font-size:6px; font-weight:900; letter-spacing:.1em; }
+.message-copy { color:#405449; font-size:9px; line-height:1.5; }
+.message-code { color:#08764a; font-size:23px; font-weight:900; letter-spacing:.13em; }
+.message-time { color:#9aa79f; font-size:7px; text-align:right; }
+.message-bubble-out { margin:13px 0 0 auto; background:#dff3e6; color:#42634f; font-size:8px; animation:ba-reply-arrive 8s 1.3s ease-in-out infinite; }
+.message-bubble-out small { color:#7d9787; font-size:7px; text-align:right; }
+@keyframes ba-reply-arrive { 0%,15% { opacity:0; transform:translateX(10px); } 27%,75% { opacity:1; transform:translateX(0); } 87%,100% { opacity:0; transform:translateX(6px); } }
+.phone-bottom { position:absolute; right:12px; bottom:13px; left:12px; display:flex; align-items:center; justify-content:space-between; padding:9px 10px; border:1px solid #e1eae3; border-radius:18px; background:#fff; color:#93a198; font-size:8px; }
+.phone-bottom span:first-child,.phone-bottom span:last-child { color:#0b8d59; font-size:13px; }
+.phone-side-button { position:absolute; width:3px; border-radius:3px; background:#53695c; }
+.phone-side-left { top:91px; left:-4px; height:43px; }
+.phone-side-right { top:113px; right:-4px; height:54px; }
+.sms-notification { position:absolute; z-index:3; top:100px; left:50%; display:flex; align-items:center; gap:9px; width:260px; padding:12px; border:1px solid #ffffffb8; border-radius:15px; background:#ffffffed; box-shadow:0 14px 34px #173e2b24; backdrop-filter:blur(12px); animation:ba-notification 8s 1.8s cubic-bezier(.2,.8,.2,1) infinite; }
+@keyframes ba-notification { 0%,8% { opacity:0; transform:translate(-50%,-24px) scale(.94); } 18%,73% { opacity:1; transform:translate(-50%,0) scale(1); } 84%,100% { opacity:0; transform:translate(-50%,-10px) scale(.97); } }
+.notification-icon { flex-basis:31px; width:31px; height:31px; }
+.notification-content { display:grid; gap:4px; min-width:0; }
+.notification-content strong { color:#24382c; font-size:9px; }
+.notification-content small { overflow:hidden; color:#738278; font-size:8px; text-overflow:ellipsis; white-space:nowrap; }
+.sms-notification time { align-self:flex-start; margin-left:auto; color:#8b9a90; font-size:7px; }
+.sms-footnote { position:absolute; right:0; bottom:25px; left:0; display:flex; align-items:center; justify-content:center; gap:8px; color:#60776a; font-size:9px; font-weight:700; }
+.sms-check { display:grid; place-items:center; width:17px; height:17px; border-radius:50%; background:#dff3e6; color:#08764a; font-size:10px; }
+@media(max-width:900px) { .hero-grid { grid-template-columns:minmax(0,1fr) minmax(300px,.9fr); gap:24px; } .sms-stage { min-height:470px; } }
+@media(max-width:760px) { .hero-grid { grid-template-columns:1fr; gap:28px; } .sms-stage { min-height:490px; } .hero { padding:55px 0 58px; } .sms-notification { top:88px; } }
+@media(max-width:420px) { .sms-stage { min-height:455px; border-radius:22px; } .phone-device { transform:scale(.92); } .sms-orbit-one { width:320px; height:320px; } .sms-orbit-two { width:390px; height:390px; } .sms-notification { width:245px; } }
+@media(prefers-reduced-motion:reduce) { .sms-stage *, .brand-mark:before, .brand-mark > span { animation:none !important; } .message-bubble-in,.message-bubble-out,.sms-notification { opacity:1; transform:none; } }
