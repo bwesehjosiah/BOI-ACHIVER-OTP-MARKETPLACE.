@@ -669,3 +669,17 @@ html { scroll-behavior:smooth; scroll-padding-top:24px; }
 .wallet-coming-soon { padding: 7px 10px; border-radius: 999px; background: #f2f4f7; color: #667085; font-size: 10px; font-weight: 800; white-space: nowrap; }
 @media (max-width: 760px) { .site-header { min-height: 68px; padding: 7px 16px; } .marketplace-welcome { align-items: flex-start; flex-direction: column; padding-top: 30px; } .marketplace-wallet { align-items: flex-start; flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { .site-header, .brand-letter, .profile-menu { animation: none !important; } }
+
+
+/* Customer-facing OTP service cards */
+.customer-service-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 16px 0; }
+.customer-service-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 15px; border: 1px solid #e4ebe7; border-radius: 13px; background: #fff; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.customer-service-card:hover { transform: translateY(-2px); border-color: #b7e4ca; box-shadow: 0 9px 22px #1018280b; }
+.customer-service-icon { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px; background: #eaf8f0; color: #08764a; font-size: 17px; font-weight: 900; }
+.customer-service-info { min-width: 0; flex: 1; }
+.customer-service-info h3 { margin: 0 0 5px; color: #344054; font-size: 13px; overflow-wrap: anywhere; }
+.customer-service-info p { margin: 0; color: #98a2b3; font-size: 10px; }
+.customer-service-action { display: grid; justify-items: end; gap: 6px; flex: 0 0 auto; }
+.service-pending { color: #98a2b3; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.customer-service-action button { padding: 8px 10px; border: 0; border-radius: 8px; background: #e9eeeb; color: #8a9690; font-size: 10px; font-weight: 800; cursor: not-allowed; }
+@media (max-width: 680px) { .customer-service-grid { grid-template-columns: 1fr; } .customer-service-card { padding: 12px; } }
