@@ -11,7 +11,6 @@ type ApiResult = { ok: boolean; data: unknown; exchange_rate?: Rate | null; erro
 
 const USA = "__USA_CATALOGUE__";
 const fmtNaira = (n: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
-const fmtUsd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 4 }).format(n);
 
 export default function ProviderApprovals() {
   const supabase = useMemo(() => createClient(), []);
@@ -143,7 +142,7 @@ export default function ProviderApprovals() {
         <label>2. Server<select value={server} onChange={(event) => setServer(event.target.value)} disabled={!country}><option value="1">Server 1</option><option value="2">Server 2</option><option value="3">Server 3</option></select></label>
         <label className="catalogue-search">3. Search prices<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search WhatsApp, Telegram…" disabled={!country} /></label>
       </div>
-      {rate && country && <div className="catalogue-rate-note"><span>Live supplier conversion</span><span>1 USD = {fmtNaira(rate.ngn_per_usd)} · {new Date(rate.updated_at).toLocaleString("en-NG")}</span></div>}
+      {rate && country && <div className="catalogue-rate-note"><span>Live supplier prices in Nigerian naira</span><span>Updated {new Date(rate.updated_at).toLocaleString("en-NG")}</span></div>}
       {error && <p className="service-feedback error" role="alert">{error}</p>}
       {notice && <p className="service-feedback success" role="status">{notice}</p>}
       {loading ? <p className="admin-empty">Loading provider services and all current prices…</p> : visible.length ? (
@@ -156,7 +155,7 @@ export default function ProviderApprovals() {
             const customerPrice = fixed.trim() !== "" ? Number(fixed) : supplierNaira === null ? null : supplierNaira * (1 + Number(markup || 0) / 100);
             return <article className="ba-approval-card" key={String(service.id)}>
               <div className="ba-approval-card-head"><div><h3>{service.name}</h3><small>ID {service.id} · {displayCountry} · {catalogueType === "global" ? "Global" : "Server " + server}</small></div><span className={rule?.is_active ? "admin-tag active" : "admin-tag"}>{rule?.is_active ? "Approved" : "Not approved"}</span></div>
-              <div className="ba-approval-prices"><div><small>Supplier</small><strong>{fmtUsd(Number(service.price))}</strong></div><div><small>Converted base</small><strong>{supplierNaira === null ? "Rate unavailable" : fmtNaira(supplierNaira)}</strong></div></div>
+              <div className="ba-approval-prices"><div><small>Supplier price</small><strong>{supplierNaira === null ? "Rate unavailable" : fmtNaira(supplierNaira)}</strong></div></div>
               <div className="ba-approval-edit"><label>Markup (%)<input type="number" min="0" max="1000" step="0.01" value={markup} onChange={(event) => setMarkupValues((current) => ({ ...current, [String(service.id)]: event.target.value }))} /></label><label>Fixed customer price (NGN)<input type="number" min="0" step="0.01" placeholder="Optional override" value={fixed} onChange={(event) => setFixedValues((current) => ({ ...current, [String(service.id)]: event.target.value }))} /></label></div>
               <div className="ba-approval-total"><small>Customer price preview</small><strong>{customerPrice === null || !Number.isFinite(customerPrice) ? "—" : fmtNaira(customerPrice)}</strong></div>
               <div className="ba-approval-actions"><button type="button" className="service-save-button" disabled={savingId === String(service.id) || !rate} onClick={() => void save(service)}>{savingId === String(service.id) ? "Processing…" : rule?.is_active ? "Update approved price" : "Approve for customers"}</button>{rule?.is_active && <button type="button" className="ba-approval-pause" disabled={savingId === String(service.id)} onClick={() => void pause(service)}>Pause</button>}</div>
