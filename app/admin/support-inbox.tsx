@@ -4,7 +4,8 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Ticket = { id: string; user_id: string; subject: string; status: string; created_at: string; updated_at: string; customer?: string };
-type Message = { id: string; ticket_id: string; sender_id: string; body: string; created_at: string; role?: string; sender_name?: string };
+type Message = { id: string; ticket_id: string; sender_id: string; body: string; created_at: string; role?: string; sender_name?: string; audio_url?: string };
+const voicePrefix = "VOICE_NOTE:";
 
 export default function SupportInbox() {
   const [adminId, setAdminId] = useState("");
@@ -38,10 +39,17 @@ export default function SupportInbox() {
     const ids = [...new Set(rows.map((message) => message.sender_id))];
     const { data: profiles } = ids.length ? await supabase.from("profiles").select("id,display_name,role").in("id", ids) : { data: [] };
     const map = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
-    setMessages(rows.map((message) => {
+    const hydrated = await Promise.all(rows.map(async (message) => {
       const profile = map.get(message.sender_id);
-      return { ...message, role: profile?.role ?? "customer", sender_name: profile?.role === "admin" ? "BOI ACHIVER Admin" : profile?.display_name || "Customer" };
+      let audio_url: string | undefined;
+      if (message.body.startsWith(voicePrefix)) {
+        const path = message.body.slice(voicePrefix.length);
+        const { data: signed } = await supabase.storage.from("support-voice-notes").createSignedUrl(path, 3600);
+        audio_url = signed?.signedUrl;
+      }
+      return { ...message, role: profile?.role ?? "customer", sender_name: profile?.role === "admin" ? "BOI ACHIVER Admin" : profile?.display_name || "Customer", audio_url };
     }));
+    setMessages(hydrated);
   }, [supabase]);
 
   useEffect(() => {
@@ -90,7 +98,7 @@ export default function SupportInbox() {
 
   return (
     <section className="admin-panel" id="support-inbox">
-      <div className="admin-panel-heading"><div><h2>Customer complaints & support</h2><p>Only authenticated admins can send human support replies. Customer access is restricted to their own ticket.</p></div><span>{tickets.filter((ticket) => ticket.status === "open").length} open</span></div>
+      <div className="admin-panel-heading"><div><h2>Customer complaints & support</h2><p>Only authenticated admins can send human support replies. Voice notes are private and visible to authorized admins.</p></div><span>{tickets.filter((ticket) => ticket.status === "open").length} open</span></div>
       {error && <p className="service-feedback error" role="alert">{error}</p>}
       <div className="ba-admin-support">
         <div className="ba-admin-ticket-list">
@@ -104,7 +112,7 @@ export default function SupportInbox() {
           {!selected ? <p className="admin-empty">Select a customer complaint to review and reply.</p> : <>
             <div className="ba-admin-conversation-head"><div><strong>{selected.subject}</strong><small>{selected.customer} · {selected.id.slice(0, 8)}</small></div><select aria-label="Ticket status" value={selected.status} onChange={(event) => void setStatus(event.target.value)}><option value="open">Open</option><option value="answered">Answered</option><option value="closed">Closed</option></select></div>
             <div className="ba-admin-messages">
-              {messages.map((message) => <article key={message.id} className={message.role === "admin" ? "ba-admin-message is-admin" : "ba-admin-message"}><small>{message.sender_name} · {new Date(message.created_at).toLocaleString("en-NG")}</small><p>{message.body}</p></article>)}
+              {messages.map((message) => <article key={message.id} className={message.role === "admin" ? "ba-admin-message is-admin" : "ba-admin-message"}><small>{message.sender_name} · {new Date(message.created_at).toLocaleString("en-NG")}</small>{message.body.startsWith(voicePrefix) ? message.audio_url ? <audio className="ba-admin-audio" controls preload="metadata" src={message.audio_url}>Audio playback is not supported.</audio> : <p>Voice note could not be loaded. Refresh the ticket to try again.</p> : <p>{message.body}</p>}</article>)}
               {!messages.length && <p className="admin-empty">No messages in this ticket yet.</p>}
             </div>
             <form className="ba-admin-reply" onSubmit={reply}><textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} rows={3} placeholder="Write an official admin response…" required /><button className="service-save-button" type="submit" disabled={!draft.trim() || sending}>{sending ? "Processing…" : "Send admin reply"}</button></form>
