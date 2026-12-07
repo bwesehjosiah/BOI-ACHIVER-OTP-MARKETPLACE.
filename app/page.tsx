@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { createClient } from "@/lib/supabase/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const features = [
@@ -18,6 +19,22 @@ const roadmap = [
 
 export default function HomePage() {
   const [soundOn, setSoundOn] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (active) setSignedIn(Boolean(data.user));
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setSignedIn(Boolean(session?.user));
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
   const audioContext = useRef<AudioContext | null>(null);
 
   const playMessageChime = useCallback(() => {
@@ -78,7 +95,7 @@ export default function HomePage() {
         <a href="#roadmap">How it works</a>
       </nav>
       <div className="header-actions">
-        <a className="header-login" href="/login">Sign in <span aria-hidden="true">↗</span></a>
+        <a className="header-login" href={signedIn ? "/dashboard" : "/login"}>{signedIn ? "Dashboard" : "Sign in"} <span aria-hidden="true">↗</span></a>
       </div>
     </header>
 
@@ -90,7 +107,7 @@ export default function HomePage() {
             <h1>Messages arrive.<br /><span>Confidence follows.</span></h1>
             <p className="hero-copy">A straightforward marketplace for provider-authorized SMS verification. See what is available, understand the price in naira, and keep every order easy to follow.</p>
             <div className="actions">
-              <a className="btn btn-primary" href="/login">Get started <span aria-hidden="true">→</span></a>
+              <a className="btn btn-primary" href={signedIn ? "/dashboard" : "/login"}>{signedIn ? "Open dashboard" : "Get started"} <span aria-hidden="true">→</span></a>
               <a className="btn btn-secondary" href="#roadmap">Explore the platform</a>
             </div>
             <div className="trust-row"><span>Transparent pricing</span><span>Order visibility</span><span>Responsible use</span></div>
@@ -165,6 +182,6 @@ export default function HomePage() {
       </section>
     </main>
 
-    <footer><div className="container footer-inner"><a href="/" className="brand"><span className="brand-mark"><Image src="/brand/boi-achiver-mark.svg" alt="" width={44} height={44} priority /></span><span className="brand-name"><span className="brand-wordmark" aria-label="BOI ACHIVER">{Array.from("BOI ACHIVER").map((letter, index) => <span className="brand-letter" aria-hidden="true" key={index}>{letter === " " ? "\u00a0" : letter}</span>)}<span className="brand-period">.</span></span><small>OTP MARKETPLACE</small></span></a><div className="footer-links"><a href="/terms">Terms</a><a href="/login">Sign in</a></div><span>© {new Date().getFullYear()} BOI ACHIVER · Lawful, authorized use only.</span></div></footer>
+    <footer><div className="container footer-inner"><a href="/" className="brand"><span className="brand-mark"><Image src="/brand/boi-achiver-mark.svg" alt="" width={44} height={44} priority /></span><span className="brand-name"><span className="brand-wordmark" aria-label="BOI ACHIVER">{Array.from("BOI ACHIVER").map((letter, index) => <span className="brand-letter" aria-hidden="true" key={index}>{letter === " " ? "\u00a0" : letter}</span>)}<span className="brand-period">.</span></span><small>OTP MARKETPLACE</small></span></a><div className="footer-links"><a href="/terms">Terms</a><a href={signedIn ? "/dashboard" : "/login"}>{signedIn ? "Dashboard" : "Sign in"}</a></div><span>© {new Date().getFullYear()} BOI ACHIVER · Lawful, authorized use only.</span></div></footer>
   </>;
 }
