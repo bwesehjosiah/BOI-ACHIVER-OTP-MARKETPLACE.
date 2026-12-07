@@ -23,6 +23,7 @@ type ProviderResult = {
   error?: string;
 };
 
+const USA_CATALOGUE = "__USA_CATALOGUE__";
 const serverOptions = [
   { value: "1", label: "Server 1" },
   { value: "2", label: "Server 2" },
@@ -103,7 +104,12 @@ export default function ProviderCatalogue() {
     let cancelled = false;
     setLoading(true);
     setError("");
-    const params = new URLSearchParams({ action: "services", type: "global", country });
+    const isUsaCatalogue = country === USA_CATALOGUE;
+    const params = new URLSearchParams({
+      action: "services",
+      type: isUsaCatalogue ? `usa${server}` : "global",
+    });
+    if (!isUsaCatalogue) params.set("country", country);
     requestProvider(params)
       .then((result) => {
         if (cancelled) return;
@@ -121,11 +127,13 @@ export default function ProviderCatalogue() {
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [country, requestProvider]);
+  }, [country, server, requestProvider]);
 
+  const isUsaCatalogue = country === USA_CATALOGUE;
+  const displayCountry = isUsaCatalogue ? "United States (USA)" : country;
   const serverServices = useMemo(
-    () => services.filter((item) => String(item.server ?? "") === server),
-    [services, server],
+    () => isUsaCatalogue ? services : services.filter((item) => String(item.server ?? "") === server),
+    [services, server, isUsaCatalogue],
   );
   const visibleServices = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -154,6 +162,7 @@ export default function ProviderCatalogue() {
         <label>1. Choose country
           <select value={country} onChange={(event) => { setCountry(event.target.value); setSearch(""); }} disabled={countryLoading || countries.length === 0}>
             <option value="">{countryLoading ? "Loading countries…" : "Select a country"}</option>
+            <option value={USA_CATALOGUE}>United States (USA)</option>
             {countries.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
           </select>
         </label>
@@ -177,7 +186,7 @@ export default function ProviderCatalogue() {
         <p className="catalogue-error" role="status">The live exchange rate is temporarily unavailable. Prices are not estimated; please try again shortly.</p>
       )}
       {error && <p className="catalogue-error" role="alert">{error}</p>}
-      {loading ? <p className="admin-empty">Loading services and current prices for {country}…</p> :
+      {loading ? <p className="admin-empty">Loading services and current prices for {displayCountry}…</p> :
         visibleServices.length > 0 ? (
           <div className="customer-service-grid">
             {visibleServices.map((item) => {
@@ -188,7 +197,7 @@ export default function ProviderCatalogue() {
                   <div className="customer-service-icon">{item.name.trim().slice(0, 1).toUpperCase()}</div>
                   <div className="customer-service-info">
                     <h3>{item.name}</h3>
-                    <p>{country} · Server {item.server ?? server}</p>
+                    <p>{displayCountry} · Server {server}</p>
                     <span className="customer-service-usd">{formatUsd(Number.isFinite(usd) ? usd : 0)} supplier price</span>
                   </div>
                   <div className="customer-service-action">
@@ -200,7 +209,7 @@ export default function ProviderCatalogue() {
               );
             })}
           </div>
-        ) : country && !error && !loading ? <p className="admin-empty">No services are available on Server {server} for {country}.</p> :
+        ) : country && !error && !loading ? <p className="admin-empty">No services are available on Server {server} for {displayCountry}.</p> :
           !country && !countryLoading && !error ? <p className="admin-empty">Choose a country to load its available services and prices.</p> : null}
 
       <p className="catalogue-disclaimer">Prices shown are the provider’s current account prices converted from USD to NGN using the latest available exchange-rate feed. No marketplace markup is added. Ordering and OTP delivery remain disabled until payment and provider purchase safeguards are completed. Browsing does not spend provider wallet funds.</p>
