@@ -683,3 +683,12 @@ html { scroll-behavior:smooth; scroll-padding-top:24px; }
 .service-pending { color: #98a2b3; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
 .customer-service-action button { padding: 8px 10px; border: 0; border-radius: 8px; background: #e9eeeb; color: #8a9690; font-size: 10px; font-weight: 800; cursor: not-allowed; }
 @media (max-width: 680px) { .customer-service-grid { grid-template-columns: 1fr; } .customer-service-card { padding: 12px; } }
+
+
+/* Country -> server -> live NGN pricing flow */
+.catalogue-rate-note { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; margin:4px 0 14px; padding:11px 13px; border:1px solid #dcefe4; border-radius:9px; background:#f5fbf7; color:#08764a; font-size:10px; font-weight:750; }
+.catalogue-rate-note span:last-child { color:#667085; font-weight:650; }
+.customer-service-usd { display:block; margin-top:6px; color:#98a2b3; font-size:10px; }
+.customer-service-naira { color:#08764a; font-size:15px; font-weight:900; letter-spacing:-.03em; white-space:nowrap; }
+.customer-service-action { min-width:125px; }
+@media (max-width:560px) { .customer-service-card { align-items:flex-start; flex-wrap:wrap; } .customer-service-action { align-items:flex-end; margin-left:auto; } .customer-service-naira { font-size:14px; } }
