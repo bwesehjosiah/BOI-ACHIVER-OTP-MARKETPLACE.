@@ -109,7 +109,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <h1>Marketplace overview</h1>
               <p>Monitor platform activity and operational readiness.</p>
             </div>
-            <span className="admin-readonly">READ-ONLY MONITORING</span>
+            <span className="admin-readonly">SECURE ADMIN CONTROLS</span>
           </div>
 
           {queryErrors.length > 0 && (
