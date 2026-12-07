@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 
 const features = [
   { icon: "₦", title: "Upfront NGN pricing", text: "Review service pricing before confirming any order. No hidden fees or surprise deductions.", status: "Planned" },
@@ -14,6 +17,56 @@ const roadmap = [
 ];
 
 export default function HomePage() {
+  const [soundOn, setSoundOn] = useState(false);
+  const audioContext = useRef<AudioContext | null>(null);
+
+  const playMessageChime = () => {
+    const context = audioContext.current;
+    if (!context || context.state !== "running") return;
+    const now = context.currentTime;
+    [880, 1174].forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, now + index * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + index * 0.12 + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.12 + 0.2);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(now + index * 0.12);
+      oscillator.stop(now + index * 0.12 + 0.22);
+    });
+  };
+
+  const toggleMessageSound = async () => {
+    if (soundOn) {
+      setSoundOn(false);
+      return;
+    }
+    if (!audioContext.current) audioContext.current = new AudioContext();
+    try {
+      await audioContext.current.resume();
+      setSoundOn(true);
+      playMessageChime();
+    } catch {
+      setSoundOn(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!soundOn) return;
+    let repeatingChime: number | undefined;
+    const firstChime = window.setTimeout(() => {
+      playMessageChime();
+      repeatingChime = window.setInterval(playMessageChime, 8000);
+    }, 1750);
+    return () => {
+      window.clearTimeout(firstChime);
+      if (repeatingChime !== undefined) window.clearInterval(repeatingChime);
+    };
+  }, [soundOn]);
+
   return <>
     <header className="container site-header">
       <a href="/" className="brand" aria-label="BOI ACHIVER home">
@@ -47,6 +100,9 @@ export default function HomePage() {
             <div className="sms-orbit sms-orbit-one" />
             <div className="sms-orbit sms-orbit-two" />
             <div className="sms-caption"><span className="sms-live-dot" /> LIVE MESSAGE EXPERIENCE</div>
+            <button className="sms-sound-toggle" type="button" onClick={toggleMessageSound} aria-pressed={soundOn}>
+              <span aria-hidden="true">{soundOn ? "♫" : "♪"}</span> {soundOn ? "SOUND ON" : "ENABLE SOUND"}
+            </button>
             <div className="phone-device">
               <div className="phone-side-button phone-side-left" />
               <div className="phone-side-button phone-side-right" />
@@ -109,6 +165,6 @@ export default function HomePage() {
       </section>
     </main>
 
-    <footer><div className="container footer-inner"><a href="/" className="brand"><span className="brand-mark"><Image src="/brand/boi-achiver-mark.svg" alt="" width={44} height={44} priority /></span><span className="brand-name">BOI ACHIVER<span className="brand-period">.</span><small>OTP MARKETPLACE</small></span></a><div className="footer-links"><a href="/terms">Terms</a><a href="/login">Sign in</a></div><span>© {new Date().getFullYear()} BOI ACHIVER · Lawful, authorized use only.</span></div></footer>
+    <footer><div className="container footer-inner"><a href="/" className="brand"><span className="brand-mark"><Image src="/brand/boi-achiver-mark.svg" alt="" width={44} height={44} priority /></span><span className="brand-name"><span className="brand-wordmark" aria-label="BOI ACHIVER">{Array.from("BOI ACHIVER").map((letter, index) => <span className="brand-letter" aria-hidden="true" key={index}>{letter === " " ? "\u00a0" : letter}</span>)}<span className="brand-period">.</span></span><small>OTP MARKETPLACE</small></span></a><div className="footer-links"><a href="/terms">Terms</a><a href="/login">Sign in</a></div><span>© {new Date().getFullYear()} BOI ACHIVER · Lawful, authorized use only.</span></div></footer>
   </>;
 }
