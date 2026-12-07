@@ -534,3 +534,45 @@ html { scroll-behavior:smooth; scroll-padding-top:24px; }
 .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .footer-inner .brand-mark { width: 38px; height: 38px; }
 @media (max-width: 760px) { .brand-mark { width: 40px; height: 40px; } }
+
+
+/* Animated all-caps BOI ACHIVER wordmark */
+.brand-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  font-weight: 950;
+  letter-spacing: -.055em;
+}
+.brand-letter {
+  display: inline-block;
+  color: #08764a;
+  animation: ba-letter-spectrum 4.8s ease-in-out infinite;
+  animation-delay: calc(var(--letter-index, 0) * 90ms);
+}
+.brand-letter:nth-child(1) { --letter-index: 0; }
+.brand-letter:nth-child(2) { --letter-index: 1; }
+.brand-letter:nth-child(3) { --letter-index: 2; }
+.brand-letter:nth-child(4) { --letter-index: 3; }
+.brand-letter:nth-child(5) { --letter-index: 4; }
+.brand-letter:nth-child(6) { --letter-index: 5; }
+.brand-letter:nth-child(7) { --letter-index: 6; }
+.brand-letter:nth-child(8) { --letter-index: 7; }
+.brand-letter:nth-child(9) { --letter-index: 8; }
+.brand-letter:nth-child(10) { --letter-index: 9; }
+.brand-letter:nth-child(11) { --letter-index: 10; }
+@keyframes ba-letter-spectrum {
+  0%, 100% { color: #08764a; transform: translateY(0); }
+  30% { color: #14b86a; transform: translateY(-2px); }
+  60% { color: #9aef4b; transform: translateY(0); }
+}
+.brand-name > small {
+  color: #66776e;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-letter { animation: none; color: #08764a; transform: none; }
+}
