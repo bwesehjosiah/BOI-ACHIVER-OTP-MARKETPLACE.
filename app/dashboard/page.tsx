@@ -1,33 +1,19 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import ProviderCatalogue from "./provider-catalogue";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Marketplace dashboard · BOI ACHIVER",
-  description: "Your BOI ACHIVER marketplace account and service availability.",
+  description: "Your BOI ACHIVER marketplace account and live provider catalogue.",
 };
-
-function formatNaira(kobo: number | string) {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 2,
-  }).format(Number(kobo) / 100);
-}
 
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
   if (authError || !user) redirect("/login?next=%2Fdashboard");
-
-  const { data: services, error: servicesError } = await supabase
-    .from("services")
-    .select("id, name, country_code, price_kobo")
-    .eq("is_active", true)
-    .order("name", { ascending: true })
-    .limit(50);
 
   const displayName = String(
     user.user_metadata?.display_name ??
@@ -56,44 +42,18 @@ export default async function DashboardPage() {
         </div>
 
         <div className="admin-warning" role="status">
-          Live purchases, wallet funding and SMS delivery are not enabled yet. We are completing the official provider API integration and payment verification before accepting real transactions.
+          Live purchases, wallet funding and SMS delivery are not enabled yet. This dashboard is displaying the provider catalogue in read-only mode while pricing, payment verification and order safeguards are completed.
         </div>
 
-        <section className="admin-panel">
-          <div className="admin-panel-heading">
-            <div><h2>Available services</h2><p>Only services reviewed and activated by the marketplace administrator appear here.</p></div>
-            <span>{servicesError ? "Temporarily unavailable" : (services?.length ?? 0) + " listed"}</span>
-          </div>
-          {servicesError ? (
-            <p className="admin-empty">The service catalogue is temporarily unavailable. Please try again later.</p>
-          ) : services && services.length > 0 ? (
-            <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead><tr><th>Service</th><th>Country</th><th>Price</th><th>Availability</th></tr></thead>
-                <tbody>{services.map((service) => (
-                  <tr key={service.id}>
-                    <td>{service.name}</td>
-                    <td>{service.country_code}</td>
-                    <td>{formatNaira(service.price_kobo)}</td>
-                    <td><span className="admin-tag">Purchases opening soon</span></td>
-                  </tr>
-                ))}</tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="admin-empty">
-              The approved service catalogue will appear here after the provider API is connected and each service has been reviewed.
-            </div>
-          )}
-        </section>
+        <ProviderCatalogue />
 
         <section className="admin-panel">
           <div className="admin-panel-heading"><div><h2>Launch status</h2><p>We will open each feature only after it passes testing.</p></div></div>
           <div className="roadmap-grid">
             <article className="roadmap-card"><span className="roadmap-number">01</span><div><h3>Account access</h3><p>Google sign-in and account settings.</p></div><span className="admin-tag active">Available</span></article>
-            <article className="roadmap-card"><span className="roadmap-number">02</span><div><h3>Provider connection</h3><p>Official API integration and service checks.</p></div><span className="admin-tag">In preparation</span></article>
+            <article className="roadmap-card"><span className="roadmap-number">02</span><div><h3>Provider catalogue</h3><p>Live read-only service list and supplier prices.</p></div><span className="admin-tag active">Connected for preview</span></article>
             <article className="roadmap-card"><span className="roadmap-number">03</span><div><h3>Payments</h3><p>Flutterwave account validation, webhook checks and test payments.</p></div><span className="admin-tag">Pending</span></article>
-            <article className="roadmap-card"><span className="roadmap-number">04</span><div><h3>Orders and SMS</h3><p>Order creation, code delivery, expiry and refund tests.</p></div><span className="admin-tag">Pending</span></article>
+            <article className="roadmap-card"><span className="roadmap-number">04</span><div><h3>Orders and SMS</h3><p>Order creation, code delivery, expiry and refund tests.</p></div><span className="admin-tag">Disabled</span></article>
           </div>
         </section>
         <p className="admin-footer">BOI ACHIVER OTP MARKETPLACE · NGN · Responsible use only</p>
