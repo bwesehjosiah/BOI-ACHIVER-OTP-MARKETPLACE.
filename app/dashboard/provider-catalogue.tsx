@@ -11,39 +11,54 @@ type ProviderService = {
   server?: number | string;
 };
 type ProviderCountry = { name: string };
+type ExchangeRate = {
+  ngn_per_usd: number;
+  updated_at: string;
+  source: string;
+};
+type ProviderResult = {
+  ok: boolean;
+  data: unknown;
+  exchange_rate?: ExchangeRate | null;
+  error?: string;
+};
 
-const providerTypes = [
-  { value: "usa1", label: "USA Temp · Route 1" },
-  { value: "usa2", label: "USA Temp · Route 2" },
-  { value: "usa3", label: "USA Temp · Route 3" },
-  { value: "global", label: "Global temporary numbers" },
-  { value: "longterm", label: "Long-term numbers" },
-] as const;
+const serverOptions = [
+  { value: "1", label: "Server 1" },
+  { value: "2", label: "Server 2" },
+  { value: "3", label: "Server 3" },
+];
 
-const longTermProducts = [
-  { value: "usa-1d", label: "USA · 1 day" },
-  { value: "usa-3d", label: "USA · 3 days" },
-  { value: "usa-7d", label: "USA · 7 days" },
-  { value: "usa-14d", label: "USA · 14 days" },
-  { value: "usa-30d", label: "USA · 30 days" },
-  { value: "dedicated", label: "USA · Dedicated line" },
-  { value: "global", label: "Global · Long-term" },
-] as const;
+function formatNaira(amount: number) {
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
+function formatUsd(amount: number) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  }).format(amount);
+}
 
 export default function ProviderCatalogue() {
-  const [type, setType] = useState<string>("usa1");
-  const [product, setProduct] = useState<string>("usa-1d");
   const [country, setCountry] = useState("");
+  const [server, setServer] = useState("1");
   const [countries, setCountries] = useState<ProviderCountry[]>([]);
   const [services, setServices] = useState<ProviderService[]>([]);
+  const [exchangeRate, setExchangeRate] = useState<ExchangeRate | null>(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [countryLoading, setCountryLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const needsCountry = type === "global" || (type === "longterm" && product === "global");
-
-  const requestProvider = useCallback(async (params: URLSearchParams) => {
+  const requestProvider = useCallback(async (params: URLSearchParams): Promise<ProviderResult> => {
     const supabase = createClient();
     const { data: { session }, error: sessionError } = await supabase.auth.getSession();
     if (sessionError || !session) throw new Error("Your session has expired. Sign in again.");
@@ -55,109 +70,140 @@ export default function ProviderCatalogue() {
       headers: { apikey: publicKey, Authorization: `Bearer ${session.access_token}` },
       cache: "no-store",
     });
-    const result = await response.json();
+    const result = await response.json() as ProviderResult;
     if (!response.ok || !result.ok) throw new Error(result.error ?? "Could not load the provider catalogue.");
-    return result.data;
+    return result;
   }, []);
 
   useEffect(() => {
-    if (!needsCountry) return;
     let cancelled = false;
     setCountryLoading(true);
     setError("");
-    const params = new URLSearchParams({ action: "countries", type: type === "longterm" ? "longterm" : "global" });
+    const params = new URLSearchParams({ action: "countries", type: "global" });
     requestProvider(params)
-      .then((data) => {
+      .then((result) => {
         if (cancelled) return;
-        const rows = Array.isArray(data) ? data.filter((item) => typeof item?.name === "string") : [];
+        const rows = Array.isArray(result.data)
+          ? result.data.filter((item) => typeof item?.name === "string")
+          : [];
         setCountries(rows);
-        setCountry((current) => rows.some((item: ProviderCountry) => item.name === current) ? current : (rows[0]?.name ?? ""));
-        if (rows.length === 0) setError("The provider has not returned any countries for this catalogue.");
+        if (rows.length === 0) setError("The provider has not returned any countries.");
       })
       .catch((reason: Error) => { if (!cancelled) setError(reason.message); })
       .finally(() => { if (!cancelled) setCountryLoading(false); });
     return () => { cancelled = true; };
-  }, [needsCountry, type, requestProvider]);
+  }, [requestProvider]);
 
   useEffect(() => {
-    if (needsCountry && !country) {
+    if (!country) {
       setServices([]);
+      setExchangeRate(null);
       return;
     }
     let cancelled = false;
     setLoading(true);
     setError("");
-    const params = new URLSearchParams({ action: "services", type });
-    if (type === "longterm") params.set("product", product);
-    if (needsCountry) params.set("country", country);
+    const params = new URLSearchParams({ action: "services", type: "global", country });
     requestProvider(params)
-      .then((data) => {
+      .then((result) => {
         if (cancelled) return;
-        setServices(Array.isArray(data) ? data.filter((item) => item && item.id !== undefined && item.name) : []);
+        setServices(Array.isArray(result.data)
+          ? result.data.filter((item) => item && item.id !== undefined && item.name)
+          : []);
+        setExchangeRate(result.exchange_rate ?? null);
       })
-      .catch((reason: Error) => { if (!cancelled) { setServices([]); setError(reason.message); } })
+      .catch((reason: Error) => {
+        if (!cancelled) {
+          setServices([]);
+          setExchangeRate(null);
+          setError(reason.message);
+        }
+      })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [type, product, country, needsCountry, requestProvider]);
+  }, [country, requestProvider]);
 
+  const serverServices = useMemo(
+    () => services.filter((item) => String(item.server ?? "") === server),
+    [services, server],
+  );
   const visibleServices = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return services;
-    return services.filter((item) => item.name.toLowerCase().includes(query) || String(item.service_code ?? "").toLowerCase().includes(query));
-  }, [services, search]);
+    if (!query) return serverServices;
+    return serverServices.filter((item) =>
+      item.name.toLowerCase().includes(query) ||
+      String(item.service_code ?? "").toLowerCase().includes(query),
+    );
+  }, [serverServices, search]);
+
+  const rateUpdated = exchangeRate?.updated_at
+    ? new Date(exchangeRate.updated_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })
+    : "";
 
   return (
     <section className="admin-panel provider-catalogue">
       <div className="admin-panel-heading">
         <div>
           <h2>Choose a verification service</h2>
-          <p>Browse services available from the connected provider.</p>
+          <p>Select your destination, then choose the provider server.</p>
         </div>
-        <span>{loading ? "Refreshing…" : `${services.length} services`}</span>
+        <span>{loading ? "Refreshing…" : country ? `${serverServices.length} services · Server ${server}` : `${countries.length} countries`}</span>
       </div>
 
       <div className="catalogue-controls">
-        <label>Number product
-          <select value={type} onChange={(event) => setType(event.target.value)}>
-            {providerTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-          </select>
-        </label>
-        {type === "longterm" && <label>Duration / product
-          <select value={product} onChange={(event) => setProduct(event.target.value)}>
-            {longTermProducts.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-          </select>
-        </label>}
-        {needsCountry && <label>Country
-          <select value={country} onChange={(event) => setCountry(event.target.value)} disabled={countryLoading || countries.length === 0}>
+        <label>1. Choose country
+          <select value={country} onChange={(event) => { setCountry(event.target.value); setSearch(""); }} disabled={countryLoading || countries.length === 0}>
+            <option value="">{countryLoading ? "Loading countries…" : "Select a country"}</option>
             {countries.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
           </select>
-        </label>}
-        <label className="catalogue-search">Find service
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search WhatsApp, Telegram…" />
+        </label>
+        <label>2. Choose server
+          <select value={server} onChange={(event) => setServer(event.target.value)} disabled={!country}>
+            {serverOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+          </select>
+        </label>
+        <label className="catalogue-search">3. Find service
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search WhatsApp, Telegram…" disabled={!country} />
         </label>
       </div>
 
+      {country && exchangeRate && (
+        <div className="catalogue-rate-note">
+          <span>Live supplier prices converted to NGN</span>
+          <span>1 USD = {formatNaira(exchangeRate.ngn_per_usd)} · Updated {rateUpdated}</span>
+        </div>
+      )}
+      {country && !loading && services.length > 0 && !exchangeRate && (
+        <p className="catalogue-error" role="status">The live exchange rate is temporarily unavailable. Prices are not estimated; please try again shortly.</p>
+      )}
       {error && <p className="catalogue-error" role="alert">{error}</p>}
-      {loading ? <p className="admin-empty">Loading available verification services…</p> :
+      {loading ? <p className="admin-empty">Loading services and current prices for {country}…</p> :
         visibleServices.length > 0 ? (
           <div className="customer-service-grid">
-            {visibleServices.map((item) => (
-              <article className="customer-service-card" key={`${item.id}-${item.server ?? "default"}`}>
-                <div className="customer-service-icon">{item.name.trim().slice(0, 1).toUpperCase()}</div>
-                <div className="customer-service-info">
-                  <h3>{item.name}</h3>
-                  <p>Provider service · {type.toUpperCase()}</p>
-                </div>
-                <div className="customer-service-action">
-                  <span className="service-pending">Preparing</span>
-                  <button type="button" disabled>Order number</button>
-                </div>
-              </article>
-            ))}
+            {visibleServices.map((item) => {
+              const usd = Number(item.price);
+              const naira = exchangeRate && Number.isFinite(usd) ? usd * exchangeRate.ngn_per_usd : null;
+              return (
+                <article className="customer-service-card" key={`${item.id}-${item.server ?? "default"}`}>
+                  <div className="customer-service-icon">{item.name.trim().slice(0, 1).toUpperCase()}</div>
+                  <div className="customer-service-info">
+                    <h3>{item.name}</h3>
+                    <p>{country} · Server {item.server ?? server}</p>
+                    <span className="customer-service-usd">{formatUsd(Number.isFinite(usd) ? usd : 0)} supplier price</span>
+                  </div>
+                  <div className="customer-service-action">
+                    <strong className="customer-service-naira">{naira === null ? "—" : formatNaira(naira)}</strong>
+                    <span className="service-pending">Order activation pending</span>
+                    <button type="button" disabled>Order number</button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-        ) : !error ? <p className="admin-empty">No services were returned for this selection.</p> : null}
+        ) : country && !error && !loading ? <p className="admin-empty">No services are available on Server {server} for {country}.</p> :
+          !country && !countryLoading && !error ? <p className="admin-empty">Choose a country to load its available services and prices.</p> : null}
 
-      <p className="catalogue-disclaimer">Services are displayed for browsing. Number ordering and OTP delivery will be activated after customer pricing, payment verification and provider purchase safeguards are completed. Browsing does not spend provider wallet funds.</p>
+      <p className="catalogue-disclaimer">Prices shown are the provider’s current account prices converted from USD to NGN using the latest available exchange-rate feed. No marketplace markup is added. Ordering and OTP delivery remain disabled until payment and provider purchase safeguards are completed. Browsing does not spend provider wallet funds.</p>
     </section>
   );
 }
