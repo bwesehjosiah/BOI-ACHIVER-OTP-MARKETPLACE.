@@ -202,9 +202,10 @@ export default function SupportChat() {
     try {
       const supabase = createClient();
       const activeTicketId = await getOrCreateTicket("Voice note complaint");
-      const ext = voiceBlob.type.includes("mp4") ? "m4a" : voiceBlob.type.includes("ogg") ? "ogg" : "webm";
+      const contentType = (voiceBlob.type || "audio/webm").split(";")[0];
+      const ext = contentType === "audio/mp4" ? "m4a" : contentType === "audio/ogg" ? "ogg" : "webm";
       const path = user.id + "/" + activeTicketId + "/" + crypto.randomUUID() + "." + ext;
-      const { error: uploadError } = await supabase.storage.from("support-voice-notes").upload(path, voiceBlob, { contentType: voiceBlob.type || "audio/webm", upsert: false });
+      const { error: uploadError } = await supabase.storage.from("support-voice-notes").upload(path, voiceBlob, { contentType, upsert: false });
       if (uploadError) throw uploadError;
       const { error: messageError } = await supabase.from("support_messages").insert({ ticket_id: activeTicketId, sender_id: user.id, body: voicePrefix + path });
       if (messageError) throw messageError;
