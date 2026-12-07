@@ -79,3 +79,70 @@ export async function updateService(formData: FormData) {
   revalidatePath("/admin");
   redirect("/admin?service=updated#services");
 }
+
+
+export async function saveDefaultMarkup(formData: FormData) {
+  const supabase = await requireAdmin();
+  const value = String(formData.get("default_markup_percent") ?? "").trim();
+  const markup = Number(value);
+  if (!/^\\d+(\\.\\d{1,2})?$/.test(value) || !Number.isFinite(markup) || markup < 0 || markup > 1000) {
+    redirect("/admin?pricing=invalid#pricing");
+  }
+  const { data: { user } } = await supabase.auth.getUser();
+  const { error } = await supabase.from("marketplace_settings").upsert({
+    singleton: true,
+    default_markup_percent: markup,
+    updated_at: new Date().toISOString(),
+    updated_by: user?.id ?? null,
+  }, { onConflict: "singleton" });
+  if (error) redirect("/admin?pricing=error#pricing");
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin?pricing=saved#pricing");
+}
+
+export async function saveProviderPriceRule(formData: FormData) {
+  const supabase = await requireAdmin();
+  const provider_code = String(formData.get("provider_code") ?? "bypassservice").trim().toLowerCase();
+  const provider_service_id = String(formData.get("provider_service_id") ?? "").trim();
+  const catalogue_type = String(formData.get("catalogue_type") ?? "");
+  const country_name = String(formData.get("country_name") ?? "").trim();
+  const service_name = String(formData.get("service_name") ?? "").trim();
+  const markupText = String(formData.get("markup_percent") ?? "").trim();
+  const fixedText = String(formData.get("customer_price_naira") ?? "").trim();
+  const markup = markupText === "" ? null : Number(markupText);
+  const fixed = fixedText === "" ? null : Number(fixedText);
+  if (!/^[a-z0-9_-]{2,40}$/.test(provider_code) || !provider_service_id || provider_service_id.length > 120 ||
+      !["global", "usa1", "usa2", "usa3"].includes(catalogue_type) ||
+      !country_name || country_name.length > 100 || service_name.length < 2 || service_name.length > 100 ||
+      (markup !== null && (!Number.isFinite(markup) || markup < 0 || markup > 1000 || !/^\\d+(\\.\\d{1,2})?$/.test(markupText))) ||
+      (fixed !== null && (!Number.isFinite(fixed) || fixed < 0 || fixed > 100000000 || !/^\\d+(\\.\\d{1,2})?$/.test(fixedText))) ||
+      (markup !== null && fixed !== null)) {
+    redirect("/admin?pricing=invalid#pricing");
+  }
+  const { error } = await supabase.from("provider_price_rules").upsert({
+    provider_code, provider_service_id, catalogue_type, country_name, service_name,
+    markup_percent: markup,
+    customer_price_kobo: fixed === null ? null : Math.round(fixed * 100),
+    is_active: true,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "provider_code,provider_service_id,catalogue_type,country_name" });
+  if (error) redirect("/admin?pricing=error#pricing");
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin?pricing=rule_saved#pricing");
+}
+
+export async function toggleProviderPriceRule(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("rule_id") ?? "");
+  const is_active = String(formData.get("is_active") ?? "") === "true";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+    redirect("/admin?pricing=invalid#pricing");
+  }
+  const { error } = await supabase.from("provider_price_rules").update({ is_active, updated_at: new Date().toISOString() }).eq("id", id);
+  if (error) redirect("/admin?pricing=error#pricing");
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin?pricing=rule_saved#pricing");
+}
