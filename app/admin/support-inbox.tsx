@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 type Ticket = { id: string; user_id: string; subject: string; status: string; created_at: string; updated_at: string; customer?: string };
 type Message = { id: string; ticket_id: string; sender_id: string; body: string; created_at: string; role?: string; sender_name?: string; audio_url?: string };
 const voicePrefix = "VOICE_NOTE:";
-const secretPattern = /(?:BYPASS_SERVICE_API_KEY|SUPABASE_SERVICE_ROLE_KEY|sb_secret_[A-Za-z0-9_-]+|sk_(?:live|test|proj)_[A-Za-z0-9_-]{12,}|Bearer\\s+[A-Za-z0-9._-]{24,}|eyJ[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,})/i;
+const secretPattern = /(?:BYPASS_SERVICE_API_KEY|SUPABASE_SERVICE_ROLE_KEY|sb_secret_[A-Za-z0-9_-]+|sk_(?:live|test|proj)_[A-Za-z0-9_-]{12,}|Bearer\s+[A-Za-z0-9._-]{24,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})/i;
 
 export default function SupportInbox() {
   const [adminId, setAdminId] = useState("");
