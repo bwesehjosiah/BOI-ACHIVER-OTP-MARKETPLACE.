@@ -692,3 +692,23 @@ html { scroll-behavior:smooth; scroll-padding-top:24px; }
 .customer-service-naira { color:#08764a; font-size:15px; font-weight:900; letter-spacing:-.03em; white-space:nowrap; }
 .customer-service-action { min-width:125px; }
 @media (max-width:560px) { .customer-service-card { align-items:flex-start; flex-wrap:wrap; } .customer-service-action { align-items:flex-end; margin-left:auto; } .customer-service-naira { font-size:14px; } }
+
+
+/* Branded splash shown only while the initial Supabase login session is being restored */
+.ba-brand-loader { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; min-height:100dvh; overflow:hidden; padding:24px; background:radial-gradient(circle at 50% 38%,#123c2a 0,#092719 42%,#06170f 100%); color:#fff; }
+.ba-brand-loader:before,.ba-brand-loader:after { position:absolute; width:min(78vw,420px); aspect-ratio:1; border:1px solid #8fe6b52a; border-radius:50%; content:""; animation:ba-loader-orbit 7s linear infinite; }
+.ba-brand-loader:after { width:min(98vw,540px); animation-duration:11s; animation-direction:reverse; }
+.ba-loader-content { position:relative; z-index:1; display:flex; align-items:center; flex-direction:column; text-align:center; }
+.ba-loader-content img { margin-bottom:22px; filter:drop-shadow(0 12px 28px #36d98b30); animation:ba-loader-mark 2s ease-in-out infinite; }
+.ba-loader-wordmark { display:flex; align-items:baseline; gap:1px; color:#eafff1; font-size:clamp(27px,7vw,39px); font-weight:950; letter-spacing:-.065em; }
+.ba-loader-wordmark span:not(.ba-loader-period) { display:inline-block; animation:ba-loader-letter 1.35s ease-in-out infinite; }
+.ba-loader-period { color:#9aef4b; }
+.ba-loader-content p { margin:9px 0 25px; color:#a6d9bb; font-size:10px; font-weight:900; letter-spacing:.28em; }
+.ba-loader-track { width:190px; height:3px; overflow:hidden; border-radius:99px; background:#ffffff20; }
+.ba-loader-track span { display:block; width:42%; height:100%; border-radius:99px; background:linear-gradient(90deg,#0b9b61,#a8f36a); animation:ba-loader-progress 1.25s ease-in-out infinite; }
+.ba-loader-content small { margin-top:13px; color:#9bb8a6; font-size:10px; letter-spacing:.04em; }
+@keyframes ba-loader-mark { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(-7px) scale(1.035); } }
+@keyframes ba-loader-letter { 0%,100% { color:#eafff1; transform:translateY(0); } 45% { color:#9aef4b; transform:translateY(-5px); } }
+@keyframes ba-loader-progress { 0% { transform:translateX(-110%); } 100% { transform:translateX(250%); } }
+@keyframes ba-loader-orbit { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .ba-brand-loader:before,.ba-brand-loader:after,.ba-loader-content img,.ba-loader-wordmark span,.ba-loader-track span { animation:none !important; } .ba-loader-track span { width:100%; } }
