@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createService, updateService, saveDefaultMarkup, saveProviderPriceRule, toggleProviderPriceRule } from "./actions";
+import ProviderApprovals from "./provider-approvals";
+import SupportInbox from "./support-inbox";
 
 export const dynamic = "force-dynamic";
 
@@ -71,10 +73,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     supabase.from("payment_events").select("id, provider, event_type, verified, created_at").order("created_at", { ascending: false }).limit(6),
   ]);
 
-  const [pricingSettingsResult, pricingRulesResult] = await Promise.all([\n    supabase.from("marketplace_settings").select("default_markup_percent, updated_at").eq("singleton", true).maybeSingle(),\n    supabase.from("provider_price_rules").select("id, provider_code, provider_service_id, catalogue_type, country_name, service_name, markup_percent, customer_price_kobo, is_active, updated_at").order("updated_at", { ascending: false }).limit(100),\n  ]);\n\n  const queryErrors = [
+  const [pricingSettingsResult, pricingRulesResult] = await Promise.all([
+    supabase.from("marketplace_settings").select("default_markup_percent, updated_at").eq("singleton", true).maybeSingle(),
+    supabase.from("provider_price_rules").select("id, provider_code, provider_service_id, catalogue_type, country_name, service_name, markup_percent, customer_price_kobo, is_active, updated_at").order("updated_at", { ascending: false }).limit(100),
+  ]);
+
+  const queryErrors = [
     customersCount.error, servicesCount.error, ordersCount.error,
     transactionsCount.error, paymentEventsCount.error, customersResult.error,
-    servicesResult.error, ordersResult.error, transactionsResult.error, paymentEventsResult.error,
+    servicesResult.error, ordersResult.error, transactionsResult.error, paymentEventsResult.error, pricingSettingsResult.error, pricingRulesResult.error,
   ].filter(Boolean);
 
   return (
@@ -92,7 +99,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <p className="admin-side-label">WORKSPACE</p>
           <a className="admin-side-link active" href="#overview">Overview</a>
           <a className="admin-side-link" href="#customers">Customers</a>
-          <a className="admin-side-link" href="#services">Services</a>\n          <a className="admin-side-link" href="#pricing">Customer pricing</a>
+          <a className="admin-side-link" href="#services">Services</a>
+          <a className="admin-side-link" href="#pricing">Customer pricing</a>
+          <a className="admin-side-link" href="#provider-approvals">Provider approvals</a>
+          <a className="admin-side-link" href="#support-inbox">Support inbox</a>
           <a className="admin-side-link" href="#orders">Orders</a>
           <a className="admin-side-link" href="#transactions">Transactions</a>
           <a className="admin-side-link" href="#payments">Payment events</a>
@@ -146,7 +156,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <label>Provider service ID<input name="provider_service_id" required maxLength={120} placeholder="Provider's exact service ID" /></label>
                 <label>Service name<input name="name" required minLength={2} maxLength={100} placeholder="Service name" /></label>
                 <label>Country code<input name="country_code" required minLength={2} maxLength={2} placeholder="NG" /></label>
-                <label>Price (NGN)<input name="price_naira" required inputMode="decimal" pattern="[0-9]+(\\.[0-9]{1,2})?" placeholder="500.00" /></label>
+                <label>Price (NGN)<input name="price_naira" required inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" placeholder="500.00" /></label>
               </div>
               <p className="service-form-note">Prices are stored in kobo. Newly created services are inactive until you review and activate them.</p>
               <button className="service-save-button" type="submit">Add inactive service</button>
@@ -208,7 +218,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               {(!pricingRulesResult.data || pricingRulesResult.data.length === 0) && <tr><td colSpan={5} className="admin-empty">No service-specific pricing rules yet. The default margin will apply to all provider catalogue services.</td></tr>}
             </tbody></table></div>
           </section>
-\n          <section className="admin-panel" id="orders">
+
+          <ProviderApprovals />
+          <SupportInbox />
+
+          <section className="admin-panel" id="orders">
             <div className="admin-panel-heading"><div><h2>Recent orders</h2><p>Order records only; OTP fulfilment remains disabled</p></div><span>{ordersResult.data?.length ?? 0} shown</span></div>
             <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Order</th><th>Status</th><th>Amount</th><th>Created</th></tr></thead><tbody>
               {(ordersResult.data ?? []).map((order) => <tr key={order.id}><td className="admin-mono">{order.id.slice(0, 8)}…</td><td><span className="admin-tag">{order.status}</span></td><td>{nairaFromKobo(order.amount_kobo)}</td><td>{dateLabel(order.created_at)}</td></tr>)}
