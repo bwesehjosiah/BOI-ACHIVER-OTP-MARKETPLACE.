@@ -495,3 +495,27 @@ html { scroll-behavior:smooth; scroll-padding-top:24px; }
 .ba-chat-foot { padding:0 12px 10px; background:#fff; color:#98a69e; font-size:9px; text-align:center; }
 @media(max-width:520px) { .ba-support { right:14px; bottom:14px; } .ba-chat-panel { right:-2px; bottom:68px; height:min(570px,calc(100dvh - 100px)); } .ba-chat-launcher { min-height:52px; padding:0 16px; } }
 @media(prefers-reduced-motion:reduce) { .ba-chat-panel { animation:none; } .ba-chat-launcher { transition:none; } }
+
+
+/* Keep the main marketplace header pinned while the page scrolls */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  width: 100%;
+  min-height: 78px;
+  margin: 0;
+  padding-left: max(20px, calc((100% - 1120px) / 2));
+  padding-right: max(20px, calc((100% - 1120px) / 2));
+  border-bottom: 1px solid rgba(218, 232, 223, .85);
+  background: rgba(255, 255, 255, .92);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 5px 22px rgba(20, 55, 36, .045);
+}
+@media (max-width: 760px) {
+  .site-header { min-height: 68px; padding-left: 20px; padding-right: 20px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-header { transition: background .2s ease, box-shadow .2s ease; }
+}
