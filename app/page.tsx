@@ -14,13 +14,15 @@ const roadmap = [
 export default function HomePage() {
   return <>
     <header className="container site-header">
-      <a href="/" className="brand" aria-label="BOI ACHIVER home"><span className="brand-mark">BA</span><span>BOI ACHIVER<span className="brand-period">.</span><small>OTP MARKETPLACE</small></span></a>
+      <a href="/" className="brand" aria-label="BOI ACHIVER home">
+        <span className="brand-mark"><span>BA</span></span>
+        <span className="brand-name">BOI ACHIVER<span className="brand-period">.</span><small>OTP MARKETPLACE</small></span>
+      </a>
       <nav className="main-nav" aria-label="Main navigation">
         <a href="#features">Why BOI ACHIVER</a>
         <a href="#roadmap">How it works</a>
       </nav>
       <div className="header-actions">
-        <span className="preview-pill"><i /> Preview</span>
         <a className="header-login" href="/login">Sign in <span aria-hidden="true">↗</span></a>
       </div>
     </header>
@@ -30,25 +32,41 @@ export default function HomePage() {
         <div className="container hero-grid">
           <div className="hero-content">
             <span className="eyebrow"><span className="eyebrow-dot" /> SMS VERIFICATION · NIGERIA</span>
-            <h1>Verification, made <span>clearer.</span></h1>
+            <h1>Messages arrive.<br /><span>Confidence follows.</span></h1>
             <p className="hero-copy">A straightforward marketplace for provider-authorized SMS verification. See what is available, understand the price in naira, and keep every order easy to follow.</p>
             <div className="actions">
               <a className="btn btn-primary" href="/login">Get started <span aria-hidden="true">→</span></a>
               <a className="btn btn-secondary" href="#roadmap">Explore the platform</a>
             </div>
-            <div className="trust-row"><span>✓ Transparent pricing</span><span>✓ Order visibility</span><span>✓ Responsible use</span></div>
+            <div className="trust-row"><span>Transparent pricing</span><span>Order visibility</span><span>Responsible use</span></div>
           </div>
-          <aside className="preview-card" aria-label="Marketplace launch status">
-            <div className="preview-card-top"><div><span className="preview-overline">BOI ACHIVER</span><h2>Marketplace status</h2></div><span className="preview-icon">BA</span></div>
-            <div className="preview-status"><span className="status-indicator" /> PRE-LAUNCH PREVIEW</div>
-            <p className="preview-card-copy">We are preparing the service connections and payment checks before opening live orders.</p>
-            <div className="preview-steps">
-              <div className="preview-step"><span className="step-symbol done">✓</span><div><strong>Customer experience</strong><small>Website and account access</small></div><em>Ready</em></div>
-              <div className="preview-step"><span className="step-symbol pending">2</span><div><strong>Provider connection</strong><small>Official API integration</small></div><em>Pending</em></div>
-              <div className="preview-step"><span className="step-symbol pending">3</span><div><strong>Payments verification</strong><small>Merchant approval and webhooks</small></div><em>Pending</em></div>
+
+          <div className="sms-stage" aria-label="Animated demonstration of a phone receiving an SMS verification message">
+            <div className="sms-orbit sms-orbit-one" />
+            <div className="sms-orbit sms-orbit-two" />
+            <div className="sms-caption"><span className="sms-live-dot" /> LIVE MESSAGE EXPERIENCE</div>
+            <div className="phone-device">
+              <div className="phone-side-button phone-side-left" />
+              <div className="phone-side-button phone-side-right" />
+              <div className="phone-screen">
+                <div className="phone-statusbar"><span>9:41</span><span>●●●  ▰</span></div>
+                <div className="phone-notch" />
+                <div className="phone-app-head"><span className="phone-back">‹</span><span className="phone-avatar">BA</span><span className="phone-contact"><strong>BOI ACHIVER</strong><small>Messages</small></span><span className="phone-menu">•••</span></div>
+                <div className="phone-date">TODAY · JUST NOW</div>
+                <div className="message-intro">Your message is on its way</div>
+                <div className="message-bubble message-bubble-in">
+                  <span className="message-label">BOI ACHIVER · DEMO</span>
+                  <span className="message-copy">Your verification message has arrived.</span>
+                  <span className="message-code">482 916</span>
+                  <span className="message-time">9:41 AM</span>
+                </div>
+                <div className="message-bubble message-bubble-out"><span>Got it, thanks!</span><small>9:41 AM</small></div>
+                <div className="phone-bottom"><span>＋</span><span>Text message</span><span>◉</span></div>
+              </div>
+              <div className="sms-notification"><span className="notification-icon">BA</span><span className="notification-content"><strong>New message</strong><small>Your verification message has arrived</small></span><time>now</time></div>
             </div>
-            <div className="preview-card-foot"><span>🔒</span> Live purchases remain disabled until testing is complete</div>
-          </aside>
+            <div className="sms-footnote"><span className="sms-check">✓</span> A clearer way to follow every message</div>
+          </div>
         </div>
       </section>
 
@@ -89,6 +107,6 @@ export default function HomePage() {
       </section>
     </main>
 
-    <footer><div className="container footer-inner"><a href="/" className="brand"><span className="brand-mark footer-mark">BA</span><span>BOI ACHIVER<span className="brand-period">.</span><small>OTP MARKETPLACE</small></span></a><div className="footer-links"><a href="/terms">Terms</a><a href="/login">Sign in</a></div><span>© {new Date().getFullYear()} BOI ACHIVER · Lawful, authorized use only.</span></div></footer>
+    <footer><div className="container footer-inner"><a href="/" className="brand"><span className="brand-mark"><span>BA</span></span><span className="brand-name">BOI ACHIVER<span className="brand-period">.</span><small>OTP MARKETPLACE</small></span></a><div className="footer-links"><a href="/terms">Terms</a><a href="/login">Sign in</a></div><span>© {new Date().getFullYear()} BOI ACHIVER · Lawful, authorized use only.</span></div></footer>
   </>;
 }
