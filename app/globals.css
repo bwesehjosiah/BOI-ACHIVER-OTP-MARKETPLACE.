@@ -763,3 +763,25 @@ html { scroll-behavior:smooth; scroll-padding-top:24px; }
 .ba-chat-voice-preview button:last-child{background:#08764a;color:#fff;border-color:#08764a}
 .ba-chat-audio{display:block;margin-top:7px}
 .ba-admin-audio{display:block;margin-top:8px;max-width:320px}
+
+
+/* Secure Flutterwave wallet funding */
+.wallet-funding-main{min-width:0;flex:1}
+.wallet-balance{margin:12px 0 8px;color:#08764a;font-size:clamp(25px,4vw,34px);font-weight:900;letter-spacing:-.04em}
+.wallet-funding-form{display:grid;gap:8px;max-width:440px;margin-top:18px}
+.wallet-funding-form label{color:#344054;font-size:11px;font-weight:800}
+.wallet-funding-controls{display:flex;gap:8px}
+.wallet-funding-controls input{width:100%;min-width:0;padding:11px 12px;border:1px solid #d0d5dd;border-radius:9px;font:inherit;font-size:14px}
+.wallet-funding-controls button{flex:0 0 auto;padding:0 15px;border:0;border-radius:9px;background:#08764a;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.wallet-funding-controls button:disabled{opacity:.6;cursor:wait}
+.wallet-funding-form small{color:#98a2b3;font-size:10px}
+.wallet-notice{margin-top:10px!important;color:#b42318!important}
+.wallet-refresh{margin-top:12px;padding:7px 0;border:0;background:transparent;color:#08764a;font-size:11px;font-weight:800;cursor:pointer}
+.wallet-history{width:min(360px,100%);padding:15px;border:1px solid #edf1ee;border-radius:11px;background:#fbfefc}
+.wallet-history>strong{display:block;margin-bottom:9px;color:#344054;font-size:12px}
+.wallet-history>p{color:#98a2b3;font-size:11px}
+.wallet-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #edf1ee}
+.wallet-history-row span{display:grid;gap:4px;color:#344054;font-size:11px;font-weight:700}
+.wallet-history-row small{color:#98a2b3;font-size:9px;font-weight:500}
+.wallet-history-row b{color:#08764a;font-size:12px;white-space:nowrap}
+@media(max-width:760px){.wallet-history{width:100%}.wallet-funding-controls{align-items:stretch;flex-direction:column}.wallet-funding-controls button{min-height:42px}}
