@@ -59,7 +59,9 @@ export default function ProviderCatalogue() {
   const [loading, setLoading] = useState(false);
   const [countryLoading, setCountryLoading] = useState(false);
   const [error, setError] = useState("");
-  const [defaultMarkup, setDefaultMarkup] = useState(15);\n  const [pricingLoaded, setPricingLoaded] = useState(false);
+  const [defaultMarkup, setDefaultMarkup] = useState(15);
+  const [pricingLoaded, setPricingLoaded] = useState(false);
+  const [pricingLoaded, setPricingLoaded] = useState(false);
   const [priceRules, setPriceRules] = useState<PriceRule[]>([]);
 
   const requestProvider = useCallback(async (params: URLSearchParams): Promise<ProviderResult> => {
@@ -89,7 +91,8 @@ export default function ProviderCatalogue() {
       if (cancelled) return;
       if (settings.data) setDefaultMarkup(Number(settings.data.default_markup_percent ?? 15));
       if (rules.data) setPriceRules(rules.data as PriceRule[]);
-    });
+      setPricingLoaded(true);
+    }).catch(() => { if (!cancelled) setPricingLoaded(true); });
     return () => { cancelled = true; };
   }, []);
 
@@ -152,14 +155,22 @@ export default function ProviderCatalogue() {
     () => isUsaCatalogue ? services : services.filter((item) => String(item.server ?? "") === server),
     [services, server, isUsaCatalogue],
   );
+  const catalogueType = isUsaCatalogue ? "usa" + server : "global";
+  const approvedServices = useMemo(() => serverServices.filter((item) =>
+    priceRules.some((rule) =>
+      rule.provider_service_id === String(item.id) &&
+      rule.catalogue_type === catalogueType &&
+      rule.country_name.toLowerCase() === displayCountry.toLowerCase()
+    )
+  ), [serverServices, priceRules, catalogueType, displayCountry]);
   const visibleServices = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return serverServices;
-    return serverServices.filter((item) =>
+    if (!query) return approvedServices;
+    return approvedServices.filter((item) =>
       item.name.toLowerCase().includes(query) ||
       String(item.service_code ?? "").toLowerCase().includes(query),
     );
-  }, [serverServices, search]);
+  }, [approvedServices, search]);
 
   const rateUpdated = exchangeRate?.updated_at
     ? new Date(exchangeRate.updated_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })
@@ -203,7 +214,7 @@ export default function ProviderCatalogue() {
         <p className="catalogue-error" role="status">The live exchange rate is temporarily unavailable. Prices are not estimated; please try again shortly.</p>
       )}
       {error && <p className="catalogue-error" role="alert">{error}</p>}
-      {loading ? <p className="admin-empty">Loading services and current prices for {displayCountry}…</p> :
+      {loading || (country && !pricingLoaded) ? <p className="admin-empty"><span className="ba-thinking-dots" /> Loading approved services and customer prices for {displayCountry}…</p> :
         visibleServices.length > 0 ? (
           <div className="customer-service-grid">
             {visibleServices.map((item) => {
@@ -233,8 +244,8 @@ export default function ProviderCatalogue() {
                   <div className="customer-service-action">
                     <strong className="customer-service-naira">{naira === null ? "—" : formatNaira(naira)}</strong>
                     <span className="customer-service-usd">{rule?.customer_price_kobo !== null && rule?.customer_price_kobo !== undefined ? "Admin fixed price" : "Includes " + markup.toFixed(2) + "% marketplace markup"}</span>
-                    <span className="service-pending">Order activation pending</span>
-                    <button type="button" disabled>Order number</button>
+                    <span className="service-pending">Admin approved · checkout pending</span>
+                    <button type="button" disabled>Purchase coming soon</button>
                   </div>
                 </article>
               );
@@ -243,7 +254,7 @@ export default function ProviderCatalogue() {
         ) : country && !error && !loading ? <p className="admin-empty">No services are available on Server {server} for {displayCountry}.</p> :
           !country && !countryLoading && !error ? <p className="admin-empty">Choose a country to load its available services and prices.</p> : null}
 
-      <p className="catalogue-disclaimer">Customer prices use the live supplier price converted from USD to NGN plus the admin-configured marketplace markup, unless an admin has set a fixed price for that service. Ordering and OTP delivery remain disabled until payment and provider purchase safeguards are completed. Browsing does not spend provider wallet funds.</p>
+      <p className="catalogue-disclaimer">Only services explicitly approved by BOI ACHIVER admin are displayed. Prices use the current supplier price and NGN exchange rate with the approved markup or fixed price. Paid checkout remains disabled until payment verification and provider purchase safeguards are ready.</p>
     </section>
   );
 }
