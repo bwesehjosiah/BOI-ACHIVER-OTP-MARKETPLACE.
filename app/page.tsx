@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const features = [
   { icon: "₦", title: "Upfront NGN pricing", text: "Review service pricing before confirming any order. No hidden fees or surprise deductions.", status: "Planned" },
   { icon: "◎", title: "Clear order tracking", text: "Follow each request with visible status, expiry details, and a transaction record.", status: "Planned" },
@@ -15,7 +17,7 @@ export default function HomePage() {
   return <>
     <header className="container site-header">
       <a href="/" className="brand" aria-label="BOI ACHIVER home">
-        <span className="brand-mark"><span>BA</span></span>
+        <span className="brand-mark"><Image src="/brand/boi-achiver-mark.svg" alt="" width={44} height={44} priority /></span>
         <span className="brand-name">BOI ACHIVER<span className="brand-period">.</span><small>OTP MARKETPLACE</small></span>
       </a>
       <nav className="main-nav" aria-label="Main navigation">
@@ -107,6 +109,6 @@ export default function HomePage() {
       </section>
     </main>
 
-    <footer><div className="container footer-inner"><a href="/" className="brand"><span className="brand-mark"><span>BA</span></span><span className="brand-name">BOI ACHIVER<span className="brand-period">.</span><small>OTP MARKETPLACE</small></span></a><div className="footer-links"><a href="/terms">Terms</a><a href="/login">Sign in</a></div><span>© {new Date().getFullYear()} BOI ACHIVER · Lawful, authorized use only.</span></div></footer>
+    <footer><div className="container footer-inner"><a href="/" className="brand"><span className="brand-mark"><Image src="/brand/boi-achiver-mark.svg" alt="" width={44} height={44} priority /></span><span className="brand-name">BOI ACHIVER<span className="brand-period">.</span><small>OTP MARKETPLACE</small></span></a><div className="footer-links"><a href="/terms">Terms</a><a href="/login">Sign in</a></div><span>© {new Date().getFullYear()} BOI ACHIVER · Lawful, authorized use only.</span></div></footer>
   </>;
 }
