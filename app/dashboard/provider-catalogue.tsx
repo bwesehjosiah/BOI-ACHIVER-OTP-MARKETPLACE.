@@ -116,8 +116,8 @@ export default function ProviderCatalogue() {
     <section className="admin-panel provider-catalogue">
       <div className="admin-panel-heading">
         <div>
-          <h2>Live provider catalogue</h2>
-          <p>Read-only prices and services returned by your BypassService account.</p>
+          <h2>Choose a verification service</h2>
+          <p>Browse services available from the connected provider.</p>
         </div>
         <span>{loading ? "Refreshing…" : `${services.length} services`}</span>
       </div>
@@ -144,24 +144,26 @@ export default function ProviderCatalogue() {
       </div>
 
       {error && <p className="catalogue-error" role="alert">{error}</p>}
-      {loading ? <p className="admin-empty">Loading the latest provider catalogue…</p> :
+      {loading ? <p className="admin-empty">Loading available verification services…</p> :
         visibleServices.length > 0 ? (
-          <div className="admin-table-wrap">
-            <table className="admin-table">
-              <thead><tr><th>Service</th><th>Provider code</th><th>Route</th><th>Supplier cost</th></tr></thead>
-              <tbody>{visibleServices.map((item) => (
-                <tr key={`${item.id}-${item.server ?? "default"}`}>
-                  <td>{item.name}</td>
-                  <td className="admin-mono">{item.service_code ?? "—"}</td>
-                  <td>{item.server ?? "Default"}</td>
-                  <td>{moneyUsd(item.price)}</td>
-                </tr>
-              ))}</tbody>
-            </table>
+          <div className="customer-service-grid">
+            {visibleServices.map((item) => (
+              <article className="customer-service-card" key={`${item.id}-${item.server ?? "default"}`}>
+                <div className="customer-service-icon">{item.name.trim().slice(0, 1).toUpperCase()}</div>
+                <div className="customer-service-info">
+                  <h3>{item.name}</h3>
+                  <p>Provider service · {type.toUpperCase()}</p>
+                </div>
+                <div className="customer-service-action">
+                  <span className="service-pending">Preparing</span>
+                  <button type="button" disabled>Order number</button>
+                </div>
+              </article>
+            ))}
           </div>
         ) : !error ? <p className="admin-empty">No services were returned for this selection.</p> : null}
 
-      <p className="catalogue-disclaimer">Supplier costs are shown in USD for administrator review only. These are not customer prices. Ordering, renewals and cancellations remain disabled; viewing this catalogue does not spend wallet funds.</p>
+      <p className="catalogue-disclaimer">Services are displayed for browsing. Number ordering and OTP delivery will be activated after customer pricing, payment verification and provider purchase safeguards are completed. Browsing does not spend provider wallet funds.</p>
     </section>
   );
 }
