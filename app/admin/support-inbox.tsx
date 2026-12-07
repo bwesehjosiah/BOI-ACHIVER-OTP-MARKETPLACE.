@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Ticket = { id: string; user_id: string; subject: string; status: string; created_at: string; updated_at: string; customer?: string };
@@ -64,7 +64,7 @@ export default function SupportInbox() {
     return () => window.clearInterval(timer);
   }, [selected?.id, loadMessages, loadTickets]);
 
-  async function reply(event: React.FormEvent<HTMLFormElement>) {
+  async function reply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selected || !adminId || !draft.trim() || sending) return;
     setSending(true); setError("");
