@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import ProviderCatalogue from "./dashboard/provider-catalogue";
 
 const features = [
   { icon: "₦", title: "Upfront NGN pricing", text: "Review service pricing before confirming any order. No hidden fees or surprise deductions.", status: "Planned" },
@@ -20,15 +21,25 @@ const roadmap = [
 export default function HomePage() {
   const [soundOn, setSoundOn] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileInitials, setProfileInitials] = useState("BA");
+  const [profileEmail, setProfileEmail] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
     let active = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (active) setSignedIn(Boolean(data.user));
-    });
+    const applyUser = (user: { email?: string; user_metadata?: Record<string, unknown> } | null) => {
+      setSignedIn(Boolean(user));
+      if (!user) { setProfileEmail(""); setProfileInitials("BA"); return; }
+      const metadata = user.user_metadata ?? {};
+      const name = String(metadata.display_name ?? metadata.full_name ?? metadata.name ?? user.email ?? "BA");
+      setProfileEmail(user.email ?? "");
+      setProfileInitials(name.trim().split(/\\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("") || "BA");
+    };
+    supabase.auth.getUser().then(({ data }) => { if (active) applyUser(data.user); });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setSignedIn(Boolean(session?.user));
+      if (active) applyUser(session?.user ?? null);
     });
     return () => {
       active = false;
@@ -95,7 +106,7 @@ export default function HomePage() {
         <a href="#roadmap">How it works</a>
       </nav>
       <div className="header-actions">
-        <a className="header-login" href={signedIn ? "/dashboard" : "/login"}>{signedIn ? "Dashboard" : "Sign in"} <span aria-hidden="true">↗</span></a>
+        <a className="header-login" href={signedIn ? "/" : "/login"}>{signedIn ? "Dashboard" : "Sign in"} <span aria-hidden="true">↗</span></a>
       </div>
     </header>
 
@@ -184,4 +195,23 @@ export default function HomePage() {
 
     <footer><div className="container footer-inner"><a href="/" className="brand"><span className="brand-mark"><Image src="/brand/boi-achiver-mark.svg" alt="" width={44} height={44} priority /></span><span className="brand-name"><span className="brand-wordmark" aria-label="BOI ACHIVER">{Array.from("BOI ACHIVER").map((letter, index) => <span className="brand-letter" aria-hidden="true" key={index}>{letter === " " ? "\u00a0" : letter}</span>)}<span className="brand-period">.</span></span><small>OTP MARKETPLACE</small></span></a><div className="footer-links"><a href="/terms">Terms</a><a href={signedIn ? "/dashboard" : "/login"}>{signedIn ? "Dashboard" : "Sign in"}</a></div><span>© {new Date().getFullYear()} BOI ACHIVER · Lawful, authorized use only.</span></div></footer>
   </>;
+}    {signedIn ? <main className="marketplace-app">
+      <section className="marketplace-welcome container">
+        <div><span className="section-kicker">BOI ACHIVER · LIVE MARKETPLACE</span><h1>Find your verification service</h1><p>Choose a supported service and destination. Check the displayed price and order status before confirming.</p></div>
+        <div className="marketplace-account-chip"><span className="marketplace-online-dot" /> Account connected</div>
+      </section>
+      <section className="container marketplace-content" id="services">
+        <ProviderCatalogue />
+      </section>
+      <section className="container marketplace-orders" id="orders">
+        <div className="section-heading"><span className="section-kicker">YOUR ACTIVITY</span><h2>My verification orders</h2><p className="muted">Your active numbers, received SMS codes and completed orders will appear here.</p></div>
+        <div className="marketplace-empty-orders"><span className="marketplace-empty-icon">⌁</span><strong>No active orders yet</strong><p>Order tracking will become available when live purchasing and payment verification are enabled.</p></div>
+      </section>
+      <section className="container marketplace-wallet"><div><span className="section-kicker">ACCOUNT BALANCE</span><h2>Wallet</h2><p>Wallet funding will open after Flutterwave merchant verification and payment checks are complete.</p></div><span className="wallet-coming-soon">Coming soon</span></section>
+    </main> : <>
+
+    <footer><div className="container footer-inner"><a href="/" className="brand"><span className="brand-mark"><Image src="/brand/boi-achiver-mark.svg" alt="" width={44} height={44} priority /></span><span className="brand-name"><span className="brand-wordmark" aria-label="BOI ACHIVER">{Array.from("BOI ACHIVER").map((letter, index) => <span className="brand-letter" aria-hidden="true" key={index}>{letter === " " ? "\u00a0" : letter}</span>)}<span className="brand-period">.</span></span><small>OTP MARKETPLACE</small></span></a><div className="footer-links"><a href="/terms">Terms</a><a href={signedIn ? "/dashboard" : "/login"}>{signedIn ? "Dashboard" : "Sign in"}</a></div><span>© {new Date().getFullYear()} BOI ACHIVER · Lawful, authorized use only.</span></div></footer>
+  </>;
 }
+</>}
+
