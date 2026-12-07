@@ -160,7 +160,7 @@ export default function ProviderCatalogue() {
 
       <div className="catalogue-controls">
         <label>1. Choose country
-          <select value={country} onChange={(event) => { setCountry(event.target.value); setSearch(""); }} disabled={countryLoading || countries.length === 0}>
+          <select value={country} onChange={(event) => { setCountry(event.target.value); setSearch(""); }} disabled={countryLoading}>
             <option value="">{countryLoading ? "Loading countries…" : "Select a country"}</option>
             <option value={USA_CATALOGUE}>United States (USA)</option>
             {countries.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
