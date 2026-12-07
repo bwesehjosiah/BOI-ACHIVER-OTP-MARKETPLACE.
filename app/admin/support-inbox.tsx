@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 type Ticket = { id: string; user_id: string; subject: string; status: string; created_at: string; updated_at: string; customer?: string };
 type Message = { id: string; ticket_id: string; sender_id: string; body: string; created_at: string; role?: string; sender_name?: string; audio_url?: string };
 const voicePrefix = "VOICE_NOTE:";
+const secretPattern = /(?:BYPASS_SERVICE_API_KEY|SUPABASE_SERVICE_ROLE_KEY|sb_secret_[A-Za-z0-9_-]+|sk_(?:live|test|proj)_[A-Za-z0-9_-]{12,}|Bearer\\s+[A-Za-z0-9._-]{24,}|eyJ[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,})/i;
 
 export default function SupportInbox() {
   const [adminId, setAdminId] = useState("");
@@ -77,6 +78,7 @@ export default function SupportInbox() {
     if (!selected || !adminId || !draft.trim() || sending) return;
     setSending(true); setError("");
     const body = draft.trim();
+    if (secretPattern.test(body)) { setError("This reply appears to contain a private key or access token and was blocked. Share only safe customer-facing instructions."); setSending(false); return; }
     const { error: insertError } = await supabase.from("support_messages").insert({ ticket_id: selected.id, sender_id: adminId, body });
     if (insertError) setError(insertError.message);
     else {
