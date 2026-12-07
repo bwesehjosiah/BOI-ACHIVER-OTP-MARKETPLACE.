@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">BOI ACHIVER BA crown mark</title>
+<defs>
+ <linearGradient id="g" x1="15" y1="10" x2="112" y2="118" gradientUnits="userSpaceOnUse"><stop stop-color="#8cff45"/><stop offset=".48" stop-color="#13c66a"/><stop offset="1" stop-color="#08764a"/></linearGradient>
+ <linearGradient id="s" x1="25" y1="20" x2="100" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#d7e8df"/></linearGradient>
+</defs>
+<rect x="5" y="5" width="118" height="118" rx="31" fill="#071a12"/>
+<rect x="6.5" y="6.5" width="115" height="115" rx="29.5" fill="none" stroke="#27d879" stroke-opacity=".55" stroke-width="3"/>
+<path d="M29 38 40 48 53 29 65 48 80 28 88 49 101 39 96 60H34Z" fill="url(#g)" stroke="#c7ff9b" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M35 68h27c13 0 18 16 7 23 13 7 7 24-7 24H35V68Zm13 11v8h12c5 0 5-8 0-8H48Zm0 19v7h13c5 0 5-7 0-7H48Z" fill="url(#s)"/>
+<path d="m70 112 23-44h15l-23 44H70Z" fill="url(#g)"/>
+<path d="M23 119h82" stroke="#32df7c" stroke-width="3" stroke-linecap="round"/>
+</svg>
