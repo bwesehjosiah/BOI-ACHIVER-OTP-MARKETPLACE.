@@ -576,3 +576,50 @@ html { scroll-behavior:smooth; scroll-padding-top:24px; }
 @media (prefers-reduced-motion: reduce) {
   .brand-letter { animation: none; color: #08764a; transform: none; }
 }
+
+
+/* Attention-grabbing dancing wordmark and opt-in SMS arrival chime */
+.brand-letter {
+  transform-origin: 50% 85%;
+  animation: ba-letter-dance 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--letter-index, 0) * 105ms);
+}
+@keyframes ba-letter-dance {
+  0%, 68%, 100% { color:#08764a; transform:translateY(0) rotate(0) scale(1); text-shadow:none; }
+  12% { color:#18a96a; transform:translateY(-7px) rotate(-5deg) scale(1.1); text-shadow:0 5px 12px #0b9b6130; }
+  24% { color:#9aef4b; transform:translateY(1px) rotate(3deg) scale(.98); }
+  36% { color:#0b9b61; transform:translateY(-3px) rotate(0) scale(1.04); }
+}
+.sms-sound-toggle {
+  position:absolute;
+  z-index:5;
+  top:20px;
+  right:20px;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:34px;
+  padding:0 12px;
+  border:1px solid #c9e5d3;
+  border-radius:999px;
+  background:#ffffffdf;
+  color:#08764a;
+  box-shadow:0 5px 16px #173e2b10;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.08em;
+  cursor:pointer;
+  backdrop-filter:blur(10px);
+  transition:background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.sms-sound-toggle span { font-size:15px; line-height:1; }
+.sms-sound-toggle:hover { transform:translateY(-2px); background:#fff; box-shadow:0 8px 20px #173e2b1a; }
+.sms-sound-toggle[aria-pressed="true"] { border-color:#08764a; background:#08764a; color:#fff; }
+.sms-sound-toggle:focus-visible { outline:3px solid #9aef4b; outline-offset:3px; }
+@media(max-width:420px) {
+  .sms-sound-toggle { top:14px; right:12px; min-height:31px; padding:0 9px; font-size:8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .brand-letter { animation:none !important; color:#08764a; transform:none; }
+  .sms-sound-toggle { transition:none; }
+}
