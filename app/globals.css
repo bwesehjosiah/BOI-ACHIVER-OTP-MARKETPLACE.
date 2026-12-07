@@ -751,3 +751,15 @@ html { scroll-behavior:smooth; scroll-padding-top:24px; }
 .ba-chat-error{margin:0 12px 8px;padding:8px 10px;border-radius:8px;background:rgba(190,45,45,.1);color:#b33;font-size:11px}
 .ba-chat-ticket-status{padding:7px 12px;font-size:10px;color:var(--muted,#718078);border-top:1px solid var(--line,#dce6df);text-transform:capitalize}
 @media(max-width:760px){.ba-admin-support{grid-template-columns:1fr}.ba-admin-ticket-list{max-height:220px}.ba-approval-grid{grid-template-columns:1fr}.ba-admin-reply{flex-direction:column;align-items:stretch}.ba-admin-reply button{width:100%}}
+
+
+/* Private support voice-note controls */
+.ba-chat-record-controls,.ba-chat-voice-preview{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px}
+.ba-chat-record-controls button,.ba-chat-voice-preview button{min-height:36px;padding:8px 11px;border:1px solid #cfe5d7;border-radius:9px;background:#f4fbf6;color:#08764a;font-size:11px;font-weight:800;cursor:pointer}
+.ba-chat-record-controls button:disabled,.ba-chat-voice-preview button:disabled{opacity:.55;cursor:not-allowed}
+.ba-chat-record-controls span{color:#b54708;font-size:10px;font-weight:700}
+.ba-chat-voice-preview{border-top:1px solid #e9efeb}
+.ba-chat-voice-preview audio,.ba-chat-audio,.ba-admin-audio{width:100%;max-width:260px;height:38px}
+.ba-chat-voice-preview button:last-child{background:#08764a;color:#fff;border-color:#08764a}
+.ba-chat-audio{display:block;margin-top:7px}
+.ba-admin-audio{display:block;margin-top:8px;max-width:320px}
