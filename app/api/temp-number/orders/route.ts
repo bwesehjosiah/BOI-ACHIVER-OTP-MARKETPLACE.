@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TempNumberApiError, TempNumberProvider } from "@/lib/providers/temp-number";
+import { hasSameOrigin } from "@/lib/security/origin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,9 +20,10 @@ function isResellingEnabled() {
 }
 
 function toPublicOrder(order: Record<string, unknown>) {
+  const serviceRecord = order.services as { name?: string } | null;
   return {
     id: order.id,
-    service: order.service_name,
+    service: order.service_name ?? serviceRecord?.name ?? "USA service",
     country: "USA",
     number: order.phone_number ?? null,
     status: order.status,
@@ -32,6 +34,10 @@ function toPublicOrder(order: Record<string, unknown>) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!hasSameOrigin(request)) {
+    return NextResponse.json({ error: "Cross-origin requests are not allowed." }, { status: 403 });
+  }
+
   const auth = await createClient();
   const { data: { user }, error: authError } = await auth.auth.getUser();
 
@@ -62,7 +68,7 @@ export async function POST(request: NextRequest) {
     // Reuse the stored provider body on retries so price changes cannot alter an idempotent request.
     const existingResult = await admin
       .from("otp_orders")
-      .select("*")
+      .select("*, services(name)")
       .eq("user_id", user.id)
       .eq("idempotency_key", idempotencyKey)
       .maybeSingle();
@@ -143,7 +149,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "The number was provisioned but local confirmation is pending. Do not place another order.", order_id: orderId }, { status: 202 });
       }
 
-      const { data: refreshed } = await admin.from("otp_orders").select("*").eq("id", orderId).eq("user_id", user.id).single();
+      const { data: refreshed } = await admin.from("otp_orders").select("*, services(name)").eq("id", orderId).eq("user_id", user.id).single();
       return NextResponse.json({ order: toPublicOrder((refreshed ?? order) as Record<string, unknown>) }, { status: 201 });
     } catch (error) {
       const providerError = error instanceof TempNumberApiError ? error : null;
