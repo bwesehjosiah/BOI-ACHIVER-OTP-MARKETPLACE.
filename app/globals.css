@@ -623,3 +623,15 @@ html { scroll-behavior:smooth; scroll-padding-top:24px; }
   .brand-letter { animation:none !important; color:#08764a; transform:none; }
   .sms-sound-toggle { transition:none; }
 }
+
+
+/* Read-only BypassService catalogue */
+.provider-catalogue { padding-bottom: 18px; }
+.catalogue-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 14px; }
+.catalogue-controls label { display: grid; gap: 7px; color: #667085; font-size: 10px; font-weight: 800; }
+.catalogue-controls select, .catalogue-controls input { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #d0d5dd; border-radius: 8px; background: #fff; color: #344054; font: inherit; font-size: 12px; }
+.catalogue-controls select:focus, .catalogue-controls input:focus { outline: 2px solid #0b9b6130; border-color: #0b9b61; }
+.catalogue-search { grid-column: span 1; }
+.catalogue-error { padding: 11px 13px; border: 1px solid #fecdca; border-radius: 8px; background: #fff6f5; color: #b42318; font-size: 11px; line-height: 1.6; }
+.catalogue-disclaimer { margin: 14px 0 0; color: #98a2b3; font-size: 10px; line-height: 1.7; }
+@media (max-width: 720px) { .catalogue-controls { grid-template-columns: 1fr; } }
