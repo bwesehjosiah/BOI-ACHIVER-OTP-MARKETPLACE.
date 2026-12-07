@@ -102,11 +102,13 @@ export default function HomePage() {
         <span className="brand-name"><span className="brand-wordmark" aria-label="BOI ACHIVER">{Array.from("BOI ACHIVER").map((letter, index) => <span className="brand-letter" aria-hidden="true" key={index}>{letter === " " ? "\u00a0" : letter}</span>)}<span className="brand-period">.</span></span><small>OTP MARKETPLACE</small></span>
       </a>
       <nav className="main-nav" aria-label="Main navigation">
-        <a href="#features">Why BOI ACHIVER</a>
-        <a href="#roadmap">How it works</a>
+        {signedIn ? <><a href="#services">Services</a><a href="#orders">My orders</a><a href="#support">Support</a></> : <><a href="#features">Why BOI ACHIVER</a><a href="#roadmap">How it works</a></>}
       </nav>
       <div className="header-actions">
-        <a className="header-login" href={signedIn ? "/" : "/login"}>{signedIn ? "Dashboard" : "Sign in"} <span aria-hidden="true">↗</span></a>
+        {signedIn ? <div className="profile-wrap">
+          <button className="profile-avatar" type="button" aria-label="Open profile menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((value) => !value)}>{profileInitials}</button>
+          {profileOpen && <div className="profile-menu"><div className="profile-menu-email">{profileEmail}</div><a href="/account">My profile</a><button type="button" disabled={signingOut} onClick={async () => { setSigningOut(true); const { error } = await createClient().auth.signOut(); if (!error) window.location.assign("/"); else setSigningOut(false); }}>{signingOut ? "Signing out…" : "Sign out"}</button></div>}
+        </div> : <a className="header-login" href="/login">Sign in <span aria-hidden="true">↗</span></a>}
       </div>
     </header>
 
