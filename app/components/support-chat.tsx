@@ -95,7 +95,11 @@ export default function SupportChat() {
   }
 
   function closeChat() {
-    if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      recorderRef.current.ondataavailable = null;
+      recorderRef.current.onstop = null;
+      recorderRef.current.stop();
+    }
     stopTracks();
     recorderRef.current = null;
     setRecording(false);
