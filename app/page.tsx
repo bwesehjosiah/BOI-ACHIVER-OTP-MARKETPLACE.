@@ -7,6 +7,7 @@ import ProviderCatalogue from "./dashboard/provider-catalogue";
 
 export default function HomePage() {
   const [signedIn, setSignedIn] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileInitials, setProfileInitials] = useState("BA");
   const [profileEmail, setProfileEmail] = useState("");
@@ -32,9 +33,9 @@ export default function HomePage() {
   useEffect(() => {
     const supabase = createClient();
     let active = true;
-    supabase.auth.getUser().then(({ data }) => { if (active) applyUser(data.user); });
+    supabase.auth.getUser().then(({ data }) => { if (active) applyUser(data.user); }).finally(() => { if (active) setCheckingSession(false); });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) applyUser(session?.user ?? null);
+      if (active) { applyUser(session?.user ?? null); setCheckingSession(false); }
     });
     return () => {
       active = false;
@@ -81,6 +82,23 @@ export default function HomePage() {
     const { error } = await createClient().auth.signOut();
     if (!error) window.location.assign("/");
     else setSigningOut(false);
+  }
+
+  if (checkingSession) {
+    return (
+      <main className="ba-brand-loader" role="status" aria-label="Loading BOI ACHIVER">
+        <div className="ba-loader-content">
+          <Image src="/brand/boi-achiver-mark.svg" alt="BOI ACHIVER" width={88} height={88} priority />
+          <div className="ba-loader-wordmark" aria-label="BOI ACHIVER">
+            {Array.from("BOI ACHIVER").map((letter, index) => <span key={index} style={{ animationDelay: `${index * 90}ms` }}>{letter === " " ? "\\u00a0" : letter}</span>)}
+            <span className="ba-loader-period">.</span>
+          </div>
+          <p>OTP MARKETPLACE</p>
+          <div className="ba-loader-track"><span /></div>
+          <small>Preparing your secure session</small>
+        </div>
+      </main>
+    );
   }
 
   return (
