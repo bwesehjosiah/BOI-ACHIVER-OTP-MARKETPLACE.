@@ -42,10 +42,15 @@ begin
   end if;
   if p_user_id is null
     or p_service_code is null or length(p_service_code) not between 1 and 100
-    or p_provider_cost_kobo <= 0
+    or p_service_name is null or length(p_service_name) not between 1 and 120
+    or p_provider_cost_kobo is null or p_provider_cost_kobo <= 0
+    or p_customer_amount_kobo is null
     or p_customer_amount_kobo <> ((p_provider_cost_kobo * 120 + 99) / 100)
+    or p_idempotency_key is null
     or p_idempotency_key !~ '^[A-Za-z0-9_.:-]{8,128}$'
-    or p_provider_request_body is null then
+    or p_provider_request_body is null
+    or jsonb_typeof(p_provider_request_body) <> 'object'
+    or p_provider_request_body ->> 'service' <> p_service_code then
     raise exception 'invalid_order_request';
   end if;
 
@@ -238,6 +243,7 @@ as $$
 declare
   v_user_id uuid;
   v_amount bigint;
+  v_existing_sms_code text;
   v_updated integer;
   v_status text;
 begin
@@ -248,12 +254,19 @@ begin
     raise exception 'invalid_order_status';
   end if;
 
-  select user_id, amount_kobo into v_user_id, v_amount
+  select user_id, amount_kobo, sms_code into v_user_id, v_amount, v_existing_sms_code
   from public.otp_orders where id = p_order_id for update;
   if not found then return false; end if;
 
+  if exists (
+    select 1 from public.otp_orders
+    where id = p_order_id and status in ('received', 'expired', 'cancelled', 'refunded', 'failed')
+  ) then
+    return true;
+  end if;
+
   v_status := case
-    when p_refunded and p_sms_code is null then 'refunded'
+    when p_refunded and p_sms_code is null and v_existing_sms_code is null then 'refunded'
     else p_status
   end;
 
@@ -265,7 +278,7 @@ begin
   where id = p_order_id;
   get diagnostics v_updated = row_count;
 
-  if p_refunded and p_sms_code is null then
+  if p_refunded and p_sms_code is null and v_existing_sms_code is null then
     update public.wallet_transactions
     set status = 'reversed'
     where reference = 'otp-order:' || p_order_id::text and type = 'debit';
