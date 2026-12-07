@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Ticket = { id: string; user_id: string; subject: string; status: string; created_at: string; updated_at: string; customer?: string };
@@ -15,7 +15,7 @@ export default function SupportInbox() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   const loadTickets = useCallback(async () => {
     const { data, error: queryError } = await supabase.from("support_tickets").select("id,user_id,subject,status,created_at,updated_at").order("updated_at", { ascending: false }).limit(200);
