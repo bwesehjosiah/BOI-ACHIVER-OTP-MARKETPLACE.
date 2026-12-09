@@ -138,7 +138,6 @@ export default function ProviderCatalogue() {
     () => isUsaCatalogue ? services.filter((item) => String(item.server ?? server) === server) : services.filter((item) => !item.server || String(item.server) === server),
     [services, server, isUsaCatalogue],
   );
-  const catalogueType = isUsaCatalogue ? "usa" + server : "global";
   const availableServices = serverServices;
   const visibleServices = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -149,9 +148,6 @@ export default function ProviderCatalogue() {
     );
   }, [availableServices, search]);
 
-  const rateUpdated = exchangeRate?.updated_at
-    ? new Date(exchangeRate.updated_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })
-    : "";
 
   return (
     <section className="admin-panel provider-catalogue">
