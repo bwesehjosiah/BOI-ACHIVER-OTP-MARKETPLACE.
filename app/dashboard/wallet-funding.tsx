@@ -50,16 +50,16 @@ export default function WalletFunding() {
       const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
       if (!baseUrl || !publicKey) throw new Error("Marketplace payment configuration is missing.");
-      const response = await fetch(`${baseUrl}/functions/v1/flutterwave-create-checkout`, {
+      const response = await fetch(`${baseUrl}/functions/v1/monnify-create-payment`, {
         method: "POST",
         headers: { Authorization: `Bearer ${session.access_token}`, apikey: publicKey, "Content-Type": "application/json" },
         body: JSON.stringify({ amount_kobo: naira * 100 })
       });
       const result = await response.json();
-      if (!response.ok || typeof result.checkout_url !== "string") throw new Error(result.error ?? "Unable to start checkout.");
+      if (!response.ok || typeof result.checkout_url !== "string") throw new Error(result.error ?? "Unable to start Monnify checkout.");
       window.location.assign(result.checkout_url);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Unable to start checkout.");
+      setNotice(error instanceof Error ? error.message : "Unable to start Monnify checkout.");
       setLoading(false);
     }
   }
@@ -70,14 +70,14 @@ export default function WalletFunding() {
         <span className="section-kicker">ACCOUNT BALANCE</span>
         <h2 id="wallet-title">Wallet</h2>
         <div className="wallet-balance">{refreshing ? "Loading…" : `₦${(balance / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</div>
-        <p>Wallet credits are added only after BOI ACHIVER verifies the transaction directly with Flutterwave.</p>
+        <p>Wallet credits are added only after BOI ACHIVER verifies your payment directly with Monnify.</p>
         <form className="wallet-funding-form" onSubmit={startFunding}>
           <label htmlFor="wallet-fund-amount">Amount (NGN)</label>
           <div className="wallet-funding-controls">
             <input id="wallet-fund-amount" type="number" min="100" max="500000" step="1" value={amount} onChange={(event) => setAmount(event.target.value)} required />
             <button type="submit" disabled={loading}>{loading ? "Preparing…" : "Fund wallet"}</button>
           </div>
-          <small>Minimum ₦100 · Maximum ₦500,000 per checkout</small>
+          <small>Minimum ₦100 · Maximum ₦500,000 per checkout · Secure Monnify checkout</small>
         </form>
         {notice && <p className="wallet-notice" role="alert">{notice}</p>}
         <button className="wallet-refresh" type="button" onClick={() => void refresh()} disabled={refreshing}>Refresh balance</button>
