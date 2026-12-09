@@ -74,8 +74,7 @@ export default function ProviderCatalogue() {
     supabase.from("marketplace_settings").select("default_markup_percent").eq("singleton", true).maybeSingle()
       .then(({ data }) => {
         if (!cancelled && data) setDefaultMarkup(Number(data.default_markup_percent ?? 15));
-      })
-      .catch(() => undefined);
+      });
     return () => { cancelled = true; };
   }, []);
 
