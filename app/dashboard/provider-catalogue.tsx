@@ -16,7 +16,6 @@ type ExchangeRate = {
   updated_at: string;
   source: string;
 };
-type PriceRule = { provider_service_id: string; catalogue_type: string; country_name: string; markup_percent: number | null; customer_price_kobo: number | null; };
 type ProviderResult = {
   ok: boolean;
   data: unknown;
@@ -51,8 +50,6 @@ export default function ProviderCatalogue() {
   const [countryLoading, setCountryLoading] = useState(false);
   const [error, setError] = useState("");
   const [defaultMarkup, setDefaultMarkup] = useState(15);
-  const [pricingLoaded, setPricingLoaded] = useState(false);
-  const [priceRules, setPriceRules] = useState<PriceRule[]>([]);
 
   const requestProvider = useCallback(async (params: URLSearchParams): Promise<ProviderResult> => {
     const supabase = createClient();
@@ -74,15 +71,11 @@ export default function ProviderCatalogue() {
   useEffect(() => {
     let cancelled = false;
     const supabase = createClient();
-    Promise.all([
-      supabase.from("marketplace_settings").select("default_markup_percent").eq("singleton", true).maybeSingle(),
-      supabase.from("provider_price_rules").select("provider_service_id, catalogue_type, country_name, markup_percent, customer_price_kobo").eq("is_active", true),
-    ]).then(([settings, rules]) => {
-      if (cancelled) return;
-      if (settings.data) setDefaultMarkup(Number(settings.data.default_markup_percent ?? 15));
-      if (rules.data) setPriceRules(rules.data as PriceRule[]);
-      setPricingLoaded(true);
-    }).catch(() => { if (!cancelled) setPricingLoaded(true); });
+    supabase.from("marketplace_settings").select("default_markup_percent").eq("singleton", true).maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled && data) setDefaultMarkup(Number(data.default_markup_percent ?? 15));
+      })
+      .catch(() => undefined);
     return () => { cancelled = true; };
   }, []);
 
@@ -142,25 +135,19 @@ export default function ProviderCatalogue() {
   const isUsaCatalogue = country === USA_CATALOGUE;
   const displayCountry = isUsaCatalogue ? "United States (USA)" : country;
   const serverServices = useMemo(
-    () => isUsaCatalogue ? services : services.filter((item) => String(item.server ?? "") === server),
+    () => isUsaCatalogue ? services.filter((item) => String(item.server ?? server) === server) : services.filter((item) => !item.server || String(item.server) === server),
     [services, server, isUsaCatalogue],
   );
   const catalogueType = isUsaCatalogue ? "usa" + server : "global";
-  const approvedServices = useMemo(() => serverServices.filter((item) =>
-    priceRules.some((rule) =>
-      rule.provider_service_id === String(item.id) &&
-      rule.catalogue_type === catalogueType &&
-      rule.country_name.toLowerCase() === displayCountry.toLowerCase()
-    )
-  ), [serverServices, priceRules, catalogueType, displayCountry]);
+  const availableServices = serverServices;
   const visibleServices = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return approvedServices;
-    return approvedServices.filter((item) =>
+    if (!query) return availableServices;
+    return availableServices.filter((item) =>
       item.name.toLowerCase().includes(query) ||
       String(item.service_code ?? "").toLowerCase().includes(query),
     );
-  }, [approvedServices, search]);
+  }, [availableServices, search]);
 
   const rateUpdated = exchangeRate?.updated_at
     ? new Date(exchangeRate.updated_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })
@@ -173,7 +160,7 @@ export default function ProviderCatalogue() {
           <h2>Choose a verification service</h2>
           <p>Select your destination, then choose the provider server.</p>
         </div>
-        <span>{loading ? "Refreshing…" : country ? `${approvedServices.length} approved services · Server ${server}` : `${countries.length} countries`}</span>
+        <span>{loading ? "Refreshing…" : country ? `${availableServices.length} available services · Server ${server}` : `${countries.length} countries`}</span>
       </div>
 
       <div className="catalogue-controls">
@@ -203,24 +190,13 @@ export default function ProviderCatalogue() {
         <p className="catalogue-error" role="status">The live exchange rate is temporarily unavailable. Prices are not estimated; please try again shortly.</p>
       )}
       {error && <p className="catalogue-error" role="alert">{error}</p>}
-      {loading || (country && !pricingLoaded) ? <p className="admin-empty"><span className="ba-thinking-dots" /> Loading approved services and customer prices for {displayCountry}…</p> :
+      {loading ? <p className="admin-empty"><span className="ba-thinking-dots" /> Loading approved services and customer prices for {displayCountry}…</p> :
         visibleServices.length > 0 ? (
           <div className="customer-service-grid">
             {visibleServices.map((item) => {
               const usd = Number(item.price);
               const supplierNaira = exchangeRate && Number.isFinite(usd) ? usd * exchangeRate.ngn_per_usd : null;
-              const catalogueType = isUsaCatalogue ? "usa" + server : "global";
-              const rule = priceRules.find((candidate) =>
-                candidate.provider_service_id === String(item.id) &&
-                candidate.catalogue_type === catalogueType &&
-                candidate.country_name.toLowerCase() === displayCountry.toLowerCase()
-              );
-              const markup = rule?.markup_percent === null || rule?.markup_percent === undefined
-                ? defaultMarkup
-                : Number(rule.markup_percent);
-              const naira = rule?.customer_price_kobo !== null && rule?.customer_price_kobo !== undefined
-                ? Number(rule.customer_price_kobo) / 100
-                : supplierNaira === null ? null : supplierNaira * (1 + markup / 100);
+              const naira = supplierNaira === null ? null : supplierNaira * (1 + defaultMarkup / 100);
               return (
                 <article className="customer-service-card" key={`${item.id}-${item.server ?? "default"}`}>
                   <div className="customer-service-icon">{item.name.trim().slice(0, 1).toUpperCase()}</div>
@@ -230,18 +206,18 @@ export default function ProviderCatalogue() {
                   </div>
                   <div className="customer-service-action">
                     <strong className="customer-service-naira">{naira === null ? "—" : formatNaira(naira)}</strong>
-                    <span className="customer-service-usd">Approved price</span>
-                    <span className="service-pending">Admin approved · checkout pending</span>
-                    <button type="button" disabled>Purchase coming soon</button>
+                    <span className="customer-service-usd">Price includes {defaultMarkup}% service markup</span>
+                    <span className="service-pending">Available from live provider catalogue</span>
+                    <button type="button" disabled>Purchases opening soon</button>
                   </div>
                 </article>
               );
             })}
           </div>
-        ) : country && !error && !loading ? <p className="admin-empty">No admin-approved services are available on Server {server} for {displayCountry} yet.</p> :
+        ) : country && !error && !loading ? <p className="admin-empty">No services are currently available on Server {server} for {displayCountry}.</p> :
           !country && !countryLoading && !error ? <p className="admin-empty">Choose a country to load its available services and prices.</p> : null}
 
-      <p className="catalogue-disclaimer">Only services explicitly approved by BOI ACHIVER admin are displayed. All prices are displayed in Nigerian naira using the approved customer price. Paid checkout remains disabled until payment verification and provider purchase safeguards are ready.</p>
+      <p className="catalogue-disclaimer">All available services returned by the live provider catalogue are displayed automatically. Prices are shown in Nigerian naira with the configured {defaultMarkup}% markup. Purchases remain disabled until the secure provider-order and wallet-debit flow is verified.</p>
     </section>
   );
 }
