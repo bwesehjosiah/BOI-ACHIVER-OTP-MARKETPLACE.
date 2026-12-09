@@ -136,7 +136,7 @@ export default function ProviderApprovals() {
 
   return (
     <section className="admin-panel ba-provider-approvals" id="provider-approvals">
-      <div className="admin-panel-heading"><div><h2>Provider catalogue & price approvals</h2><p>Review every returned provider service and supplier price. Only services you approve appear in the customer catalogue.</p></div><span>{loading ? "Loading…" : `${visible.length} prices`}</span></div>
+      <div className="admin-panel-heading"><div><h2>Provider catalogue & optional price controls</h2><p>Review live provider prices and adjust optional customer pricing. The customer catalogue now displays all available provider services automatically.</p></div><span>{loading ? "Loading…" : `${visible.length} prices`}</span></div>
       <div className="catalogue-controls">
         <label>1. Destination<select value={country} onChange={(event) => { setCountry(event.target.value); setSearch(""); }} disabled={countryLoading}><option value="">{countryLoading ? "Loading countries…" : "Choose destination"}</option><option value={USA}>United States (USA)</option>{countries.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}</select></label>
         <label>2. Server<select value={server} onChange={(event) => setServer(event.target.value)} disabled={!country}><option value="1">Server 1</option><option value="2">Server 2</option><option value="3">Server 3</option></select></label>
@@ -163,7 +163,7 @@ export default function ProviderApprovals() {
           })}
         </div>
       ) : country && !error ? <p className="admin-empty">No provider prices were returned for this destination and server.</p> : !country ? <p className="admin-empty">Choose a destination and server to load the complete provider price list.</p> : null}
-      <p className="service-form-note">Approving a price publishes the service to the customer catalogue. Actual paid checkout remains disabled until Flutterwave merchant verification, payment confirmation, and provider purchase safeguards are completed.</p>
+      <p className="service-form-note">These controls only adjust optional price overrides; they do not determine whether a service appears in the customer catalogue. Wallet funding uses Monnify. Paid checkout remains disabled until secure provider-order and wallet-debit safeguards are verified.</p>
     </section>
   );
 }
