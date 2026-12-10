@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type Service = { id: string | number; name: string; price: string | number; server?: string | number; service_code?: string };
 type Country = { name: string };
-type Rule = { id: string; provider_service_id: string; service_name: string; markup_percent: number | null; customer_price_kobo: number | null; is_active: boolean };
+type Rule = { id: string; provider_service_id: string; service_name: string; markup_percent: number | null; is_active: boolean };
 type Rate = { ngn_per_usd: number; updated_at: string; source: string };
 type ApiResult = { ok: boolean; data: unknown; exchange_rate?: Rate | null; error?: string };
 
@@ -26,7 +26,6 @@ export default function ProviderApprovals() {
   const [countryLoading, setCountryLoading] = useState(true);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [markupValues, setMarkupValues] = useState<Record<string, string>>({});
-  const [fixedValues, setFixedValues] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -71,7 +70,7 @@ export default function ProviderApprovals() {
     if (country !== USA) params.set("country", country);
     Promise.all([
       requestProvider(params),
-      supabase.from("provider_price_rules").select("id,provider_service_id,service_name,markup_percent,customer_price_kobo,is_active").eq("provider_code", "bypassservice").eq("catalogue_type", catalogueType).eq("country_name", displayCountry),
+      supabase.from("provider_price_rules").select("id,provider_service_id,service_name,markup_percent,is_active").eq("provider_code", "bypassservice").eq("catalogue_type", catalogueType).eq("country_name", displayCountry),
     ]).then(([result, ruleResult]) => {
       if (!active) return;
       const rows = Array.isArray(result.data) ? result.data.filter((item) => item && item.id !== undefined && item.name) as Service[] : [];
@@ -96,12 +95,10 @@ export default function ProviderApprovals() {
   async function save(service: Service) {
     const id = String(service.id);
     if (!rate || !Number.isFinite(Number(service.price))) { setError("A live exchange rate and valid supplier price are required before approving this service."); return; }
-    const fixedText = (fixedValues[id] ?? "").trim();
     const markupText = (markupValues[id] ?? String(defaultMarkup)).trim();
-    const fixed = fixedText === "" ? null : Number(fixedText);
-    const markup = fixed === null ? Number(markupText) : null;
-    if ((fixed !== null && (!Number.isFinite(fixed) || fixed < 0 || fixed > 100000000)) || (markup !== null && (!Number.isFinite(markup) || markup < 0 || markup > 1000))) {
-      setError("Enter a valid fixed NGN price or markup percentage."); return;
+    const markup = Number(markupText);
+    if (!Number.isFinite(markup) || markup < 0 || markup > 1000) {
+      setError("Enter a valid markup percentage between 0% and 1000%."); return;
     }
     setSavingId(id); setError(""); setNotice("");
     const { error: saveError } = await supabase.from("provider_price_rules").upsert({
@@ -111,14 +108,14 @@ export default function ProviderApprovals() {
       country_name: displayCountry,
       service_name: service.name,
       markup_percent: markup,
-      customer_price_kobo: fixed === null ? null : Math.round(fixed * 100),
+      customer_price_kobo: null,
       is_active: true,
       updated_at: new Date().toISOString(),
     }, { onConflict: "provider_code,provider_service_id,catalogue_type,country_name" });
     if (saveError) setError(saveError.message);
     else {
       setNotice(`${service.name} approved and published to the customer catalogue.`);
-      const { data } = await supabase.from("provider_price_rules").select("id,provider_service_id,service_name,markup_percent,customer_price_kobo,is_active").eq("provider_code", "bypassservice").eq("catalogue_type", catalogueType).eq("country_name", displayCountry);
+      const { data } = await supabase.from("provider_price_rules").select("id,provider_service_id,service_name,markup_percent,is_active").eq("provider_code", "bypassservice").eq("catalogue_type", catalogueType).eq("country_name", displayCountry);
       setRules(data ?? []);
     }
     setSavingId(null);
@@ -151,19 +148,18 @@ export default function ProviderApprovals() {
             const rule = ruleFor(service);
             const supplierNaira = rate ? Number(service.price) * rate.ngn_per_usd : null;
             const markup = markupValues[String(service.id)] ?? (rule?.markup_percent !== null && rule?.markup_percent !== undefined ? String(rule.markup_percent) : String(defaultMarkup));
-            const fixed = fixedValues[String(service.id)] ?? (rule?.customer_price_kobo !== null && rule?.customer_price_kobo !== undefined ? (Number(rule.customer_price_kobo) / 100).toFixed(2) : "");
-            const customerPrice = fixed.trim() !== "" ? Number(fixed) : supplierNaira === null ? null : supplierNaira * (1 + Number(markup || 0) / 100);
+            const customerPrice = supplierNaira === null ? null : supplierNaira * (1 + Number(markup || 0) / 100);
             return <article className="ba-approval-card" key={String(service.id)}>
               <div className="ba-approval-card-head"><div><h3>{service.name}</h3><small>ID {service.id} · {displayCountry} · {catalogueType === "global" ? "Global" : "Server " + server}</small></div><span className={rule?.is_active ? "admin-tag active" : "admin-tag"}>{rule?.is_active ? "Approved" : "Not approved"}</span></div>
               <div className="ba-approval-prices"><div><small>Supplier price</small><strong>{supplierNaira === null ? "Rate unavailable" : fmtNaira(supplierNaira)}</strong></div></div>
-              <div className="ba-approval-edit"><label>Markup (%)<input type="number" min="0" max="1000" step="0.01" value={markup} onChange={(event) => setMarkupValues((current) => ({ ...current, [String(service.id)]: event.target.value }))} /></label><label>Fixed customer price (NGN)<input type="number" min="0" step="0.01" placeholder="Optional override" value={fixed} onChange={(event) => setFixedValues((current) => ({ ...current, [String(service.id)]: event.target.value }))} /></label></div>
+              <div className="ba-approval-edit"><label>Markup (%)<input type="number" min="0" max="1000" step="0.01" value={markup} onChange={(event) => setMarkupValues((current) => ({ ...current, [String(service.id)]: event.target.value }))} /></label></div>
               <div className="ba-approval-total"><small>Customer price preview</small><strong>{customerPrice === null || !Number.isFinite(customerPrice) ? "—" : fmtNaira(customerPrice)}</strong></div>
               <div className="ba-approval-actions"><button type="button" className="service-save-button" disabled={savingId === String(service.id) || !rate} onClick={() => void save(service)}>{savingId === String(service.id) ? "Processing…" : rule?.is_active ? "Update approved price" : "Approve for customers"}</button>{rule?.is_active && <button type="button" className="ba-approval-pause" disabled={savingId === String(service.id)} onClick={() => void pause(service)}>Pause</button>}</div>
             </article>;
           })}
         </div>
       ) : country && !error ? <p className="admin-empty">No provider prices were returned for this destination and server.</p> : !country ? <p className="admin-empty">Choose a destination and server to load the complete provider price list.</p> : null}
-      <p className="service-form-note">These controls only adjust optional price overrides; they do not determine whether a service appears in the customer catalogue. Wallet funding uses Monnify. Paid checkout remains disabled until secure provider-order and wallet-debit safeguards are verified.</p>
+      <p className="service-form-note">Set the markup percentage for each service here. The customer catalogue calculates its NGN price from the live supplier price plus this markup; if no service-specific percentage is saved, the default markup applies. Wallet funding uses Monnify. Paid checkout remains disabled until secure provider-order and wallet-debit safeguards are verified.</p>
     </section>
   );
 }
