@@ -98,7 +98,8 @@ export default function ProviderCatalogue() {
   }, []);
 
   async function buyService(item: ProviderService, expectedAmountKobo: number) {
-    const key = `usa${server}:${item.id}`;
+    const type = isUsaCatalogue ? `usa${server}` : "global";
+    const key = `${type}:${country}:${item.id}`;
     setBuyingKey(key);
     setError("");
     try {
@@ -107,7 +108,8 @@ export default function ProviderCatalogue() {
       const result = await runOrderAction({
         action: "buy",
         service_id: Number(item.id),
-        type: `usa${server}`,
+        type,
+        ...(type === "global" ? { country } : {}),
         expected_amount_kobo: expectedAmountKobo,
         idempotency_key: idempotencyKey,
       });
@@ -120,7 +122,8 @@ export default function ProviderCatalogue() {
   }
 
   async function refreshOrder(item: ProviderService, action: "status" | "cancel") {
-    const key = `usa${server}:${item.id}`;
+    const type = isUsaCatalogue ? `usa${server}` : "global";
+    const key = `${type}:${country}:${item.id}`;
     const order = orders[key];
     if (!order) return;
     setBuyingKey(key);
@@ -274,7 +277,7 @@ export default function ProviderCatalogue() {
               const markup = rule?.markup_percent ?? defaultMarkup;
               const supplierKobo = supplierNaira === null ? null : Math.ceil(supplierNaira * 100);
               const naira = supplierKobo === null ? null : Math.ceil(supplierKobo * (1 + markup / 100)) / 100;
-              const serviceKey = `${isUsaCatalogue ? `usa${server}` : "global"}:${item.id}`;
+              const serviceKey = `${isUsaCatalogue ? `usa${server}` : "global"}:${country}:${item.id}`;
               const order = orders[serviceKey];
               const isBuying = buyingKey === serviceKey;
               return (
@@ -287,9 +290,9 @@ export default function ProviderCatalogue() {
                   <div className="customer-service-action">
                     <strong className="customer-service-naira">{naira === null ? "—" : formatNaira(naira)}</strong>
                     <span className="customer-service-usd">Secure checkout · Instant number delivery</span>
-                    <span className="service-pending">{isUsaCatalogue ? "Live USA number · SMS verification" : "Global ordering is being prepared"}</span>
-                    <button type="button" disabled={!isUsaCatalogue || naira === null || isBuying || Boolean(order)} onClick={() => void buyService(item, Math.round((naira ?? 0) * 100))}>
-                      {isBuying ? "Processing…" : isUsaCatalogue ? "Buy now" : "Coming soon"}
+                    <span className="service-pending">{isUsaCatalogue ? "Live USA number · SMS verification" : "Global number · SMS verification"}</span>
+                    <button type="button" disabled={naira === null || isBuying || Boolean(order)} onClick={() => void buyService(item, Math.round((naira ?? 0) * 100))}>
+                      {isBuying ? "Processing…" : "Buy now"}
                     </button>
                     {order && (
                       <div className="customer-order-status" aria-live="polite">
@@ -313,7 +316,7 @@ export default function ProviderCatalogue() {
         ) : country && !error && !loading ? <p className="admin-empty">No services are currently available on Server {server} for {displayCountry}.</p> :
           !country && !countryLoading && !error ? <p className="admin-empty">Choose a country to load its available services and prices.</p> : null}
 
-      <p className="catalogue-disclaimer">All available services returned by the live provider catalogue are displayed automatically. USA purchases use a secure server-side wallet reservation, live supplier price check, and the admin-set markup percentage. Global purchases will be enabled after their order records are supported.</p>
+      <p className="catalogue-disclaimer">All approved services in the live USA and global catalogues can be purchased using secure wallet reservation, live supplier price verification, and the admin-set markup percentage.</p>
     </section>
   );
 }
