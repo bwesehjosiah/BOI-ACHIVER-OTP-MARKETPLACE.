@@ -12,6 +12,7 @@ type ProviderService = {
 };
 type ProviderCountry = { name: string };
 type PriceRule = { provider_service_id: string; markup_percent: number | null; is_active: boolean };
+type OrderState = { order_id: string; provider_order_id?: string; number?: string; status: string; code?: string | null; amount_kobo?: number; pending_confirmation?: boolean; refunded?: boolean; message?: string };
 type ExchangeRate = {
   ngn_per_usd: number;
   updated_at: string;
@@ -52,6 +53,8 @@ export default function ProviderCatalogue() {
   const [countryLoading, setCountryLoading] = useState(false);
   const [error, setError] = useState("");
   const [defaultMarkup, setDefaultMarkup] = useState(15);
+  const [orders, setOrders] = useState<Record<string, OrderState>>({});
+  const [buyingKey, setBuyingKey] = useState<string | null>(null);
 
   const requestProvider = useCallback(async (params: URLSearchParams): Promise<ProviderResult> => {
     const supabase = createClient();
@@ -69,6 +72,64 @@ export default function ProviderCatalogue() {
     if (!response.ok || !result.ok) throw new Error(result.error ?? "Could not load the provider catalogue.");
     return result;
   }, []);
+
+  const runOrderAction = useCallback(async (payload: Record<string, unknown>): Promise<OrderState> => {
+    const supabase = createClient();
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !session) throw new Error("Your session has expired. Sign in again.");
+    const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (!baseUrl || !publicKey) throw new Error("Marketplace connection is not configured.");
+    const response = await fetch(`${baseUrl}/functions/v1/bypassservice-orders`, {
+      method: "POST",
+      headers: {
+        apikey: publicKey,
+        Authorization: `Bearer ${session.access_token}`,
+        "Content-Type": "application/json",
+        ...(typeof payload.idempotency_key === "string" ? { "Idempotency-Key": payload.idempotency_key } : {}),
+      },
+      body: JSON.stringify(payload),
+      cache: "no-store",
+    });
+    const result = await response.json() as OrderState & { error?: string };
+    if (!response.ok || !result.order_id) throw new Error(result.error ?? "The purchase could not be completed.");
+    return result;
+  }, []);
+
+  async function buyService(item: ProviderService) {
+    const key = `usa${server}:${item.id}`;
+    setBuyingKey(key);
+    setError("");
+    try {
+      const result = await runOrderAction({
+        action: "buy",
+        service_id: Number(item.id),
+        type: `usa${server}`,
+        idempotency_key: crypto.randomUUID(),
+      });
+      setOrders((current) => ({ ...current, [key]: result }));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Purchase failed. Please try again.");
+    } finally {
+      setBuyingKey(null);
+    }
+  }
+
+  async function refreshOrder(item: ProviderService, action: "status" | "cancel") {
+    const key = `usa${server}:${item.id}`;
+    const order = orders[key];
+    if (!order) return;
+    setBuyingKey(key);
+    setError("");
+    try {
+      const result = await runOrderAction({ action, order_id: order.order_id });
+      setOrders((current) => ({ ...current, [key]: { ...order, ...result } }));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not update this order.");
+    } finally {
+      setBuyingKey(null);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -207,7 +268,10 @@ export default function ProviderCatalogue() {
               const supplierNaira = exchangeRate && Number.isFinite(usd) ? usd * exchangeRate.ngn_per_usd : null;
               const rule = priceRules.find((entry) => entry.provider_service_id === String(item.id));
               const markup = rule?.markup_percent ?? defaultMarkup;
-              const naira = supplierNaira === null ? null : supplierNaira * (1 + markup / 100);
+              const naira = supplierNaira === null ? null : Math.ceil(supplierNaira * (1 + markup / 100) * 100) / 100;
+              const serviceKey = `${isUsaCatalogue ? `usa${server}` : "global"}:${item.id}`;
+              const order = orders[serviceKey];
+              const isBuying = buyingKey === serviceKey;
               return (
                 <article className="customer-service-card" key={`${item.id}-${item.server ?? "default"}`}>
                   <div className="customer-service-icon">{item.name.trim().slice(0, 1).toUpperCase()}</div>
@@ -218,8 +282,24 @@ export default function ProviderCatalogue() {
                   <div className="customer-service-action">
                     <strong className="customer-service-naira">{naira === null ? "—" : formatNaira(naira)}</strong>
                     <span className="customer-service-usd">Price includes {markup}% service markup</span>
-                    <span className="service-pending">Available from live provider catalogue</span>
-                    <button type="button" disabled>Purchases opening soon</button>
+                    <span className="service-pending">{isUsaCatalogue ? "Live USA number · SMS verification" : "Global ordering is being prepared"}</span>
+                    <button type="button" disabled={!isUsaCatalogue || naira === null || isBuying || Boolean(order)} onClick={() => void buyService(item)}>
+                      {isBuying ? "Processing…" : isUsaCatalogue ? "Buy now" : "Coming soon"}
+                    </button>
+                    {order && (
+                      <div className="customer-order-status" aria-live="polite">
+                        <strong>{order.number ?? (order.pending_confirmation ? "Purchase pending confirmation" : order.status)}</strong>
+                        <span>{order.pending_confirmation ? "Your wallet reservation is held while the provider confirms the request. Do not buy again." : `Order status: ${order.status}`}</span>
+                        {order.code && <strong>SMS code: {order.code}</strong>}
+                        {order.refunded && <span>Your wallet has been refunded.</span>}
+                        {order.provider_order_id && order.status === "pending" && (
+                          <div className="customer-order-actions">
+                            <button type="button" disabled={isBuying} onClick={() => void refreshOrder(item, "status")}>Check SMS</button>
+                            <button type="button" disabled={isBuying} onClick={() => void refreshOrder(item, "cancel")}>Cancel order</button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </article>
               );
@@ -228,7 +308,7 @@ export default function ProviderCatalogue() {
         ) : country && !error && !loading ? <p className="admin-empty">No services are currently available on Server {server} for {displayCountry}.</p> :
           !country && !countryLoading && !error ? <p className="admin-empty">Choose a country to load its available services and prices.</p> : null}
 
-      <p className="catalogue-disclaimer">All available services returned by the live provider catalogue are displayed automatically. Prices are shown in Nigerian naira using each service’s admin-set markup percentage, or the default markup when no service-specific percentage is saved. Purchases remain disabled until the secure provider-order and wallet-debit flow is verified.</p>
+      <p className="catalogue-disclaimer">All available services returned by the live provider catalogue are displayed automatically. USA purchases use a secure server-side wallet reservation, live supplier price check, and the admin-set markup percentage. Global purchases will be enabled after their order records are supported.</p>
     </section>
   );
 }
