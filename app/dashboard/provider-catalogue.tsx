@@ -285,7 +285,7 @@ export default function ProviderCatalogue() {
                   </div>
                   <div className="customer-service-action">
                     <strong className="customer-service-naira">{naira === null ? "—" : formatNaira(naira)}</strong>
-                    <span className="customer-service-usd">Price includes {markup}% service markup</span>
+                    <span className="customer-service-usd">Secure checkout · Instant number delivery</span>
                     <span className="service-pending">{isUsaCatalogue ? "Live USA number · SMS verification" : "Global ordering is being prepared"}</span>
                     <button type="button" disabled={!isUsaCatalogue || naira === null || isBuying || Boolean(order)} onClick={() => void buyService(item)}>
                       {isBuying ? "Processing…" : isUsaCatalogue ? "Buy now" : "Coming soon"}
