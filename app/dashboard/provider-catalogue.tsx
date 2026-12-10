@@ -54,6 +54,7 @@ export default function ProviderCatalogue() {
   const [error, setError] = useState("");
   const [defaultMarkup, setDefaultMarkup] = useState(15);
   const [orders, setOrders] = useState<Record<string, OrderState>>({});
+  const [purchaseKeys, setPurchaseKeys] = useState<Record<string, string>>({});
   const [buyingKey, setBuyingKey] = useState<string | null>(null);
 
   const requestProvider = useCallback(async (params: URLSearchParams): Promise<ProviderResult> => {
@@ -101,11 +102,13 @@ export default function ProviderCatalogue() {
     setBuyingKey(key);
     setError("");
     try {
+      const idempotencyKey = purchaseKeys[key] ?? crypto.randomUUID();
+      if (!purchaseKeys[key]) setPurchaseKeys((current) => ({ ...current, [key]: idempotencyKey }));
       const result = await runOrderAction({
         action: "buy",
         service_id: Number(item.id),
         type: `usa${server}`,
-        idempotency_key: crypto.randomUUID(),
+        idempotency_key: idempotencyKey,
       });
       setOrders((current) => ({ ...current, [key]: result }));
     } catch (reason) {
@@ -268,7 +271,8 @@ export default function ProviderCatalogue() {
               const supplierNaira = exchangeRate && Number.isFinite(usd) ? usd * exchangeRate.ngn_per_usd : null;
               const rule = priceRules.find((entry) => entry.provider_service_id === String(item.id));
               const markup = rule?.markup_percent ?? defaultMarkup;
-              const naira = supplierNaira === null ? null : Math.ceil(supplierNaira * (1 + markup / 100) * 100) / 100;
+              const supplierKobo = supplierNaira === null ? null : Math.ceil(supplierNaira * 100);
+              const naira = supplierKobo === null ? null : Math.ceil(supplierKobo * (1 + markup / 100)) / 100;
               const serviceKey = `${isUsaCatalogue ? `usa${server}` : "global"}:${item.id}`;
               const order = orders[serviceKey];
               const isBuying = buyingKey === serviceKey;
