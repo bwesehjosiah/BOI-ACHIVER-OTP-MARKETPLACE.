@@ -97,7 +97,7 @@ export default function ProviderCatalogue() {
     return result;
   }, []);
 
-  async function buyService(item: ProviderService) {
+  async function buyService(item: ProviderService, expectedAmountKobo: number) {
     const key = `usa${server}:${item.id}`;
     setBuyingKey(key);
     setError("");
@@ -108,6 +108,7 @@ export default function ProviderCatalogue() {
         action: "buy",
         service_id: Number(item.id),
         type: `usa${server}`,
+        expected_amount_kobo: expectedAmountKobo,
         idempotency_key: idempotencyKey,
       });
       setOrders((current) => ({ ...current, [key]: result }));
@@ -287,7 +288,7 @@ export default function ProviderCatalogue() {
                     <strong className="customer-service-naira">{naira === null ? "—" : formatNaira(naira)}</strong>
                     <span className="customer-service-usd">Secure checkout · Instant number delivery</span>
                     <span className="service-pending">{isUsaCatalogue ? "Live USA number · SMS verification" : "Global ordering is being prepared"}</span>
-                    <button type="button" disabled={!isUsaCatalogue || naira === null || isBuying || Boolean(order)} onClick={() => void buyService(item)}>
+                    <button type="button" disabled={!isUsaCatalogue || naira === null || isBuying || Boolean(order)} onClick={() => void buyService(item, Math.round((naira ?? 0) * 100))}>
                       {isBuying ? "Processing…" : isUsaCatalogue ? "Buy now" : "Coming soon"}
                     </button>
                     {order && (
