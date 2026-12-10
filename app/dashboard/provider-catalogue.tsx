@@ -11,6 +11,7 @@ type ProviderService = {
   server?: number | string;
 };
 type ProviderCountry = { name: string };
+type PriceRule = { provider_service_id: string; markup_percent: number | null; is_active: boolean };
 type ExchangeRate = {
   ngn_per_usd: number;
   updated_at: string;
@@ -44,6 +45,7 @@ export default function ProviderCatalogue() {
   const [server, setServer] = useState("1");
   const [countries, setCountries] = useState<ProviderCountry[]>([]);
   const [services, setServices] = useState<ProviderService[]>([]);
+  const [priceRules, setPriceRules] = useState<PriceRule[]>([]);
   const [exchangeRate, setExchangeRate] = useState<ExchangeRate | null>(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
@@ -112,18 +114,27 @@ export default function ProviderCatalogue() {
       type: isUsaCatalogue ? `usa${server}` : "global",
     });
     if (!isUsaCatalogue) params.set("country", country);
-    requestProvider(params)
-      .then((result) => {
+    const catalogueType = isUsaCatalogue ? `usa${server}` : "global";
+    const displayCountry = isUsaCatalogue ? "United States (USA)" : country;
+    const supabase = createClient();
+    Promise.all([
+      requestProvider(params),
+      supabase.from("provider_price_rules").select("provider_service_id,markup_percent,is_active")
+        .eq("provider_code", "bypassservice").eq("catalogue_type", catalogueType).eq("country_name", displayCountry),
+    ])
+      .then(([result, rulesResult]) => {
         if (cancelled) return;
         setServices(Array.isArray(result.data)
           ? result.data.filter((item) => item && item.id !== undefined && item.name)
           : []);
         setExchangeRate(result.exchange_rate ?? null);
+        setPriceRules(rulesResult.data ?? []);
       })
       .catch((reason: Error) => {
         if (!cancelled) {
           setServices([]);
           setExchangeRate(null);
+          setPriceRules([]);
           setError(reason.message);
         }
       })
@@ -137,7 +148,10 @@ export default function ProviderCatalogue() {
     () => isUsaCatalogue ? services.filter((item) => String(item.server ?? server) === server) : services.filter((item) => !item.server || String(item.server) === server),
     [services, server, isUsaCatalogue],
   );
-  const availableServices = serverServices;
+  const availableServices = serverServices.filter((item) => {
+    const rule = priceRules.find((entry) => entry.provider_service_id === String(item.id));
+    return rule?.is_active !== false;
+  });
   const visibleServices = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return availableServices;
@@ -191,7 +205,9 @@ export default function ProviderCatalogue() {
             {visibleServices.map((item) => {
               const usd = Number(item.price);
               const supplierNaira = exchangeRate && Number.isFinite(usd) ? usd * exchangeRate.ngn_per_usd : null;
-              const naira = supplierNaira === null ? null : supplierNaira * (1 + defaultMarkup / 100);
+              const rule = priceRules.find((entry) => entry.provider_service_id === String(item.id));
+              const markup = rule?.markup_percent ?? defaultMarkup;
+              const naira = supplierNaira === null ? null : supplierNaira * (1 + markup / 100);
               return (
                 <article className="customer-service-card" key={`${item.id}-${item.server ?? "default"}`}>
                   <div className="customer-service-icon">{item.name.trim().slice(0, 1).toUpperCase()}</div>
@@ -201,7 +217,7 @@ export default function ProviderCatalogue() {
                   </div>
                   <div className="customer-service-action">
                     <strong className="customer-service-naira">{naira === null ? "—" : formatNaira(naira)}</strong>
-                    <span className="customer-service-usd">Price includes {defaultMarkup}% service markup</span>
+                    <span className="customer-service-usd">Price includes {markup}% service markup</span>
                     <span className="service-pending">Available from live provider catalogue</span>
                     <button type="button" disabled>Purchases opening soon</button>
                   </div>
@@ -212,7 +228,7 @@ export default function ProviderCatalogue() {
         ) : country && !error && !loading ? <p className="admin-empty">No services are currently available on Server {server} for {displayCountry}.</p> :
           !country && !countryLoading && !error ? <p className="admin-empty">Choose a country to load its available services and prices.</p> : null}
 
-      <p className="catalogue-disclaimer">All available services returned by the live provider catalogue are displayed automatically. Prices are shown in Nigerian naira with the configured {defaultMarkup}% markup. Purchases remain disabled until the secure provider-order and wallet-debit flow is verified.</p>
+      <p className="catalogue-disclaimer">All available services returned by the live provider catalogue are displayed automatically. Prices are shown in Nigerian naira using each service’s admin-set markup percentage, or the default markup when no service-specific percentage is saved. Purchases remain disabled until the secure provider-order and wallet-debit flow is verified.</p>
     </section>
   );
 }
